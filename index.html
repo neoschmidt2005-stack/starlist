@@ -251,6 +251,23 @@ button:disabled{opacity:.6;cursor:default}
 .bar nav{min-width:0;gap:clamp(10px,1.24vw,22px);overflow-x:auto;scrollbar-width:none;flex-shrink:1}
 .bar nav button{flex:none}
 @media(max-width:1010px){.bar nav{width:100%;gap:16px;align-self:stretch}.bar nav button{font-size:.88rem}.bar .lockNav{padding-right:7px}}
+
+.ledgerControl{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;min-width:0}
+.ledgerControl section{border:1px solid var(--rule);padding:15px;border-radius:16px;min-width:0;display:grid;align-content:start;gap:12px}
+.ledgerControl h3{font-size:1rem}
+.ledgerControl small{font-size:.81rem;line-height:1.45}
+.auditList,.moneyLog{max-height:33dvh;overflow:auto;list-style:none;padding:0;margin:0}
+.auditLine,.moneyLog li{display:flex;width:100%;text-align:left;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:10px 4px;font-size:.9rem}
+.auditLine+.auditLine,.moneyLog li+li{border-top:1px solid var(--rule)}
+.auditLine>span{display:grid;gap:4px;text-align:right;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.auditLine svg{width:16px;color:var(--brand)}
+.auditLine:is(:hover,:focus-visible),.scrollTable tr.targetLine :is(td,th[scope=row]){background:var(--pale);color:var(--brand)}
+.moneyLog li{align-items:baseline;line-height:1.45;min-height:36px;padding:8px 0}
+.moneyLog small{white-space:nowrap;font-variant-numeric:tabular-nums}
+.jobBank .auditButton{margin-top:10px}
+@media(max-width:735px){.ledgerControl{grid-template-columns:minmax(0,1fr)}.ledgerControl section{padding:12px}.auditList,.moneyLog{max-height:30dvh}}
+
+
 </style></head>
 <body><header><div class="frame bar row" id="bar"></div></header>
 <main class="frame" id="main"></main>
@@ -369,7 +386,7 @@ function popAlert(a){
 }
 function alertsPanel(){
  const rows=mineAlerts()
- show('Notifications',`${reviewQueue()}<div class="spread"><b>${esc(me().name)} · ${plural(unread().length,'non lue','non lues')}</b>${rows.length?button('readAll','Tout marquer comme lu','link'):''}</div>
+ show('Notifications',`${reviewQueue()}${controlePermis()&&moneyEvents().length?button('controlBudget',tile('Wallet','stone')+'<span class="grow word"><b>Trésorerie</b><small>Dernière saisie sur le site · '+esc(moneyEvents()[0].slice(0,10).split('-').reverse().join('/'))+'</small></span>','notificationLine'):''}<div class="spread"><b>${esc(me().name)} · ${plural(unread().length,'non lue','non lues')}</b>${rows.length?button('readAll','Tout marquer comme lu','link'):''}</div>
  ${rows.map(a=>{if(a.action)return button(a.action,tile('Bell')+'<b class="grow word">'+esc(a.kind)+'</b>','notificationLine '+(!a.read?'unread':''));let q=question(a.question);if(!q)return '';return button('q:'+q.id,`${tile(group(q.group)?.ic||'FolderOpen',group(q.group)?.col||'stone')}<span class="grow word"><b>${esc(a.kind)} · ${esc(group(q.group)?.name||'Domaine archivé')}</b><br>${esc(q.title)}</span>`,'notificationLine '+(!a.read?'unread':''))}).join('')||'<p class="box">Aucune notification pour ce profil. Les questions de tes domaines apparaîtront ici.</p>'}
  <div class="row wrap">${button('rights','Autorisations','soft','KeyRound')+button('follow','Questions à suivre','soft','MessagesSquare')+button('chooseJobs','Mes jobs','soft','ListChecks')}</div>
  <small>Les nouvelles questions de tes domaines arrivent ici.</small>`)
@@ -604,12 +621,12 @@ function openGroup(id){
  const events=state.events.filter(e=>g.events.includes(e.id)||domainByName(e.pole)===g||topics.some(t=>t.event===e.id)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))
  show(g.name,`<div class="spread">${controls(id,'editgroup')+(id==='p6'?button('chooseJobs','Mes jobs','soft','KeyRound'):button('subscribe:'+id,on?'Quitter ce job':'Je participe',on?'soft active':'soft',on?'Check':'Plus'))}</div>
  <p class="word">${esc(g.body||g.desc)}</p>
- ${g.id==='p6'?stats()+button('budget','Tableau de trésorerie','primary','Wallet'):''}
+ ${g.id==='p6'?stats()+button('budget','Tableau de trésorerie','primary','Wallet')+(controlePermis()?'<small>Le bureau restreint peut suivre les écarts et l’historique dans l’onglet Contrôle.</small>':''):''}
  <div><div class="spread"><h3>Sujets</h3>${(rights(g.id)?button('addsubject:'+g.id,'Ajouter un sujet','link','Plus'):button('access:'+g.id,'Demander l’accès','link','KeyRound'))}</div>
  ${topics.map(s=>`<div class="item">${tile('FileText',g.col)+button('subject:'+s.id,`<b>${esc(s.name)}</b><small>${esc(s.owner||'Équipe '+g.name)}</small>`,'grow')+(rights(s.id)?round('editsubject:'+s.id,'Pencil','Modifier '+s.name):round('access:'+s.id,'KeyRound','Demander l’accès'))}</div>`).join('')||'<p class="muted small">Ajoute un premier sujet pour organiser ce domaine.</p>'}</div>
  <div><div class="spread"><h3>Questions</h3>${button('askgroup:'+id,'Poser une question','link','MessageCirclePlus')}</div>${qlist(qs)}</div>
  <div><h3>Tâches du domaine</h3>${tasklist(state.tasks.filter(t=>t.pole===g.name))}</div>${events.length?`<div><h3>Événements liés</h3>${eventRows(events)}</div>`:''}
- <div><h3>${id==='p6'?'Équipe validée':'Volontaires'}</h3><p class="small muted space">${esc(state.people.filter(p=>jobIds(p).includes(id)).map(p=>p.name).join(' · ')||'Personne pour le moment')}</p></div>`)
+ <div><h3>${id==='p6'?'Édition des montants':'Volontaires'}</h3><p class="small muted space">${esc(state.people.filter(p=>jobIds(p).includes(id)).map(p=>p.name).join(' · ')||'Personne pour le moment')}</p></div>`)
 }
 const eventOptions=()=>[['','Aucun événement'],...state.events.map(e=>[e.id,e.title+' · '+short(e.date)])]
 function editSubject(gid,id){
@@ -1135,7 +1152,7 @@ function special(a,id){
  if(!e)break
  show('Modifier les horaires',form('hours:'+id,`<h3>${esc(e.title)}</h3>`+input('date','Jour',e.date,'date')+'<div class="half">'+input('start','Début',e.start,'time')+input('end','Fin (facultatif)',e.end,'time','')+'</div>')+button('access:'+id,'Demander les autres modifications','link','KeyRound'),'event:'+id)
  }break
- case 'budget':wide=false;tabNum=0;openLedger();break
+ case 'budget':wide=false;tabNum=me().role==='VP'?2:0;openLedger();break
  default:return false
 
 
@@ -1415,10 +1432,10 @@ async function boot(){
  }else if(token)await sync(true);else landing()
 }
 let syncAgain=false
-function refreshInbox(previous,candidates){
+function refreshInbox(previous,candidates,financeAlert){
  const present=modal.open, key=modal.dataset.panel
  const newRequest=candidateList().some(m=>!candidates.has(m.id))
- const a=unread().find(a=>!previous.has(a.id))||(newRequest?{action:'members',kind:'Nouvelle demande · Trésorerie'}:null)
+ const a=unread().find(a=>!previous.has(a.id))||(newRequest?{action:'members',kind:'Nouvelle demande · Trésorerie'}:financeAlert)
  if(present&&(key==='alerts'||key==='members'&&bureau())){
   const y=modal.scrollTop
   if(key==='alerts')alertsPanel()
@@ -1455,8 +1472,8 @@ async function sync(force=false){
   if(state&&r.version<=saved)return
   const old=new Set((state?.alerts||[]).map(a=>a.id))
   const candidates=new Set(state?candidateList().map(m=>m.id):[])
-  const previous=!!state
-  if(applyResult(r)&&previous)refreshInbox(old,candidates)
+  const previous=!!state,previousLog=moneyEvents()
+  if(applyResult(r)&&previous)refreshInbox(old,candidates,financeSync(previousLog))
  }catch(e){
   if(!state){
    if(!modal.open)main.innerHTML='<div class="panel stack">Connexion interrompue. Nouvel essai automatique.'+button('sync','Réessayer','soft','RefreshCw')+button('signout','Se déconnecter','link')+'</div>'
@@ -1532,7 +1549,7 @@ function members(id){
 icons.Lock='<rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>'
 // Une candidature est un souhait. Les rôles validés viennent toujours du serveur.
 const treasuryRole=p=>!!p&&['Présidente','Trésorier'].includes(p.role)
-const asksTreasury=p=>!!p&&p.status==='active'&&!p.owner&&!treasuryRole(p)&&p.groups.includes('p6')
+const asksTreasury=p=>!!p&&p.status==='active'&&p.role!=='VP'&&!p.owner&&!treasuryRole(p)&&p.groups.includes('p6')
 const jobIds=p=>[...new Set([...p.groups.filter(id=>id!=='p6'),...(treasuryRole(p)?['p6']:[])])]
 const candidateList=()=>state&&bureau()?state.membership.filter(asksTreasury):[]
 const isTreasuryItem=x=>!!x&&(x.group==='p6'||domainByName(x.pole||'')?.id==='p6'||(x.event&&domainByName(event(x.event)?.pole||'')?.id==='p6'))
@@ -1544,13 +1561,14 @@ function jobChoices(p){
  let financeBlock=''
  if(group('p6')){
    const allowed=treasuryRole(p),wish=p.groups.includes('p6')
-   const info=allowed?'Rôle validé · Édition autorisée':p.owner?'Compte VP protégé · Lecture seule':'Réservée à la présidente et aux trésoriers validés.'
+   const info=allowed?'Rôle validé · Édition autorisée':p.role==='VP'?'VP · Contrôle des écarts, remboursements et changements. Montants en lecture seule.':'Modification réservée à la présidente et aux trésoriers validés.'
    financeBlock=`<div class="jobBank"><div class="row">${tile('KeyRound','stone')}<div><b>Trésorerie</b><small>${info}</small></div></div>`
-   if(allowed||p.owner){
+   if(allowed||p.owner||p.role==='VP'){
     if(allowed||wish)financeBlock+='<input type="hidden" name="groups" value="p6">'
    }else{
     financeBlock+=`<label class="row bankCheck"><input type="checkbox" name="groups" value="p6" ${wish?'checked':''}><span>${wish?'Souhait transmis · Décocher pour retirer':'Demander l’accord du bureau'}</span></label><small>Après enregistrement, le bureau verra ta demande. Tu gardes la lecture seule jusqu’à validation de ton rôle.</small>`
    }
+   if(controlePermis())financeBlock+=button('controlBudget','Contrôler la trésorerie','soft auditButton','ShieldCheck')
    financeBlock+='</div>'
  }
  return `<p class="small muted">Coche autant de jobs que tu veux. Tu recevras les questions des domaines choisis. Tu peux te retirer à tout moment. Ces choix ne changent pas ton rôle.</p><div class="jobCards">${cards}</div>${financeBlock}`
@@ -1608,6 +1626,8 @@ function liveAction(a,id){
  if(a==='backLedger'){drawLedger();return true}
  if(a==='locate'){modeTools=Object.keys(toolMeta).find(k=>state[k].some(t=>t.id===id))||'polls';go(7);if(modeTools==='recipes')recipeCard(id);return true}
  if(a==='money'){moneyForm(id);return true}
+ if(a==='controlBudget'){if(controlePermis()){wide=false;tabNum=2;openLedger()}return true}
+ if(a==='viewMoneyRow'){showMoneyRow(id);return true}
  if(a==='sheet'){tabNum=Number(id);drawLedger();return true}
  if(a==='expand'){wide=!wide;drawLedger();return true}
  if(a==='reloadbook'){openLedger();return true}
@@ -1631,32 +1651,85 @@ setInterval(()=>{if(!document.hidden&&!busy&&$('#ledgerView'))openLedger(true)},
 const euros=n=>typeof n==='number'&&Number.isFinite(n)?n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'}):n?'À vérifier':'—'
 const headers=[['Catégorie','Dépenses'],['Listeux','À envoyer','Envoyé','Reçu','Écart','À rembourser'],['Indicateur','Solde disponible']]
 let lastLedger=0,readingLedger=false
+// Les contrôles se fondent exclusivement sur les données déjà lisibles par ce compte.
+const controlePermis=()=>!!state&&bureau()
+const moneyEvents=()=> (state?.log||[]).filter(s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d · .+ · Trésorerie mise à jour$/.test(s))
+function auditLines(){
+ const logs=moneyEvents()
+ const list=logs.slice(0,20).map(s=>{
+  const [day, ...who]=s.split(' · ')
+  who.pop()
+  return `<li><span class="word">${esc(who.join(' · '))}</span><small>${esc(day.split('-').reverse().join('/'))}</small></li>`
+ }).join('')
+ return `<div class="spread"><h3>Historique STARLIST</h3>${logs.length?badge(plural(Math.min(logs.length,20),'mise à jour','mises à jour'),'stone'):''}</div>
+ ${list?'<ol class="moneyLog">'+list+'</ol>':'<p class="small muted">Aucune modification de trésorerie dans l’historique récent.</p>'}
+ <small>Les dernières saisies sur le site indiquent la date et l’auteur. Les modifications faites directement dans Sheets et le détail des cellules ne figurent pas dans ce journal.</small>`
+}
+const checkAmount=x=>x!==''&&x!=null&&(typeof x!=='number'||!Number.isFinite(x)||x!==0)
+function checkRows(book){
+ return book.rows[1].filter(r=>checkAmount(r.cells[4])||checkAmount(r.cells[5]))
+}
+function ledgerControl(){
+ if(!controlePermis())return ''
+ const rows=checkRows(ledger)
+ const list=rows.map(r=>{
+  const parts=[4,5].filter(n=>checkAmount(r.cells[n])).map(n=>headers[1][n]+' · '+euros(r.cells[n]))
+  const label=String(r.cells[0]||'Ligne '+r.line)
+  return button('viewMoneyRow:'+r.line,`<b class="grow word">${esc(label)}</b><span>${parts.map(v=>'<span>'+esc(v)+'</span>').join('')}</span>${icon('ChevronRight')}`,'auditLine','','Voir '+label+' · '+parts.join(' · '))
+ }).join('')
+ return `<div class="ledgerControl">
+ <section><div class="spread"><h3>Écarts et remboursements</h3>${badge(plural(rows.length,'ligne'),'stone')}</div>
+ ${list?'<div class="auditList">'+list+'</div><small>Sélectionne une personne pour retrouver sa ligne dans les montants individuels.</small>':'<p class="small muted">Aucun écart ou remboursement non nul renseigné.</p>'}</section>
+ <section id="moneyHistory">${auditLines()}</section></div>`
+}
+function showMoneyRow(id){
+ if(!controlePermis()||!ledger||!ledger.rows[1].some(r=>r.line===Number(id)))return
+ tabNum=1;drawLedger()
+ const el=document.getElementById('financeRow'+Number(id))
+ if(el){el.classList.add('targetLine');el.focus({preventScroll:true});el.scrollIntoView({block:'center',inline:'nearest'})}
+}
+function financeSync(old){
+ if(!controlePermis())return null
+ const entries=moneyEvents()
+ if(!entries.length||entries.length<=old.length&&entries.every((v,i)=>v===old[i]))return null
+ const historyPanel=$('#moneyHistory')
+ if(historyPanel)historyPanel.innerHTML=auditLines()
+ if($('#ledgerView')){openLedger(true);return null}
+ return {action:'controlBudget',kind:'Trésorerie mise à jour'}
+}
+
+
 function stats(){
  if(!ledger)return '<p class="small muted">Ouvre le tableau pour consulter le solde, les recettes et les dépenses.</p>'
  return `<section class="money"><div><small>Solde disponible</small><strong>${ledger.net===null?'À confirmer':euros(ledger.net)}</strong></div><div><small>Recettes brutes</small><strong>${euros(ledger.gross)}</strong></div><div><small>Dépenses</small><strong>${euros(ledger.charge)}</strong></div></section><small>${ledger.net===null?'Le solde doit être confirmé par la trésorerie avant toute commande.':'Solde confirmé par la trésorerie.'} Les recettes correspondent aux virements reçus.</small>`
 }
 function drawLedger(){
  if(!ledger||!state)return
- const f=finance(),url=ledger.urls?.[tabNum],rows=ledger.rows[tabNum]
- let table=`<div tabindex="0" class="scrollTable"><table><thead><tr>${headers[tabNum].map(h=>'<th scope="col">'+esc(h)+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.cells.map((v,i)=>!i?'<th scope="row">'+esc(v)+'</th>':'<td>'+(f?button('money:'+tabNum+'.'+r.line+'.'+(i+1),euros(v),'amount','','Modifier '+r.cells[0]+' · '+headers[tabNum][i]):euros(v))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
- show('Tableau de trésorerie',`<div class="spread">${badge(f?'Édition autorisée':'Lecture seule','stone','Wallet')}<div class="group">${round('reloadbook','RefreshCw','Actualiser')+button('expand',wide?'Réduire':'Plein écran','soft',wide?'Minimize2':'Maximize2')}</div></div>${stats()}<div class="spread"><div class="group wrap">${['Dépenses','Montants individuels'].map((n,i)=>button('sheet:'+i,n,'chip '+(i===tabNum?'active':''))).join('')}</div>${f?button('money:2.2.2',ledger.net===null?'Valider le solde':'Réviser le solde','link','Pencil'):''}</div><div id="ledgerView" class="stack">${table}${f?'<small>Touche une case pour la modifier. Une modification du tableau demande une nouvelle validation du solde.</small>':''}</div><div class="spread"><small id="fresh">Actualisé à ${new Date(lastLedger).toLocaleTimeString('fr-FR')} · toutes les 30 s</small>${f&&url?`<a class="sheetlink" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon('ExternalLink')} Ouvrir Google Sheets</a>`:''}</div>${f&&url?'<small>L’éditeur Google nécessite un accès au fichier. Tu peux modifier les montants directement ici avec ton rôle.</small>':''}`,group('p6')?'domain:p6':'')
+ if(![0,1].includes(tabNum)&&!(tabNum===2&&controlePermis()))tabNum=0
+ const audit=tabNum===2, f=finance()&&!audit, url=ledger.urls?.[tabNum],rows=ledger.rows[tabNum]
+ let table=audit?ledgerControl():`<div tabindex="0" class="scrollTable"><table><thead><tr>${headers[tabNum].map(h=>'<th scope="col">'+esc(h)+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr tabindex="-1" id="financeRow'+r.line+'">'+r.cells.map((v,i)=>!i?'<th scope="row">'+esc(v)+'</th>':'<td>'+(f?button('money:'+tabNum+'.'+r.line+'.'+(i+1),euros(v),'amount','','Modifier '+r.cells[0]+' · '+headers[tabNum][i]):euros(v))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
+ show('Tableau de trésorerie',`<div class="spread">${badge(audit?'Contrôle du bureau':f?'Édition autorisée':me().role==='VP'?'VP · Consultation et contrôle':'Lecture seule',audit?'rose':'stone',audit?'ShieldCheck':'Wallet')}<div class="group">${round('reloadbook','RefreshCw','Actualiser')+button('expand',wide?'Réduire':'Plein écran','soft',wide?'Minimize2':'Maximize2')}</div></div>${stats()}<div class="spread"><div class="group wrap">${['Dépenses','Montants individuels',...(controlePermis()?['Contrôle']:[])].map((n,i)=>button('sheet:'+i,n,'chip '+(i===tabNum?'active':''))).join('')}</div>${f?button('money:2.2.2',ledger.net===null?'Valider le solde':'Réviser le solde','link','Pencil'):''}</div><div id="ledgerView" class="stack">${table}${f?'<small>Touche une case pour la modifier. Une modification du tableau demande une nouvelle validation du solde.</small>':''}</div><div class="spread"><small id="fresh">Actualisé à ${new Date(lastLedger).toLocaleTimeString('fr-FR')} · toutes les 30 s</small>${f&&url?`<a class="sheetlink" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon('ExternalLink')} Ouvrir Google Sheets</a>`:''}</div>${f&&url?'<small>L’éditeur Google nécessite un accès au fichier. Tu peux modifier les montants directement ici avec ton rôle.</small>':''}`,group('p6')?'domain:p6':'')
  modal.classList.add('finance')
  modal.classList.toggle('maxi',wide)
 }
 async function openLedger(silent=false){
  if(!state||readingLedger)return
- const epoch=conn
+ const epoch=conn,viewer=activeUser,role=me().role
  readingLedger=true
  if(!silent)show('Tableau de trésorerie','<div id="ledgerView" class="box">Lecture du tableur…</div>')
  try{
  const r=await rpc('ledger')
- if(epoch!==conn||!state)return
+ if(epoch!==conn||!state||activeUser!==viewer||me().role!==role||!$('#ledgerView'))return
  if(r.access==='out')return signout('Session terminée.')
  if(!r.ledger)throw Error('Tableur indisponible.')
  const same=r.ledger.version===ledger?.version
  ledger=r.ledger;lastLedger=Date.now()
  if(!$('#ledgerView'))return
- if(!silent||!same)drawLedger()
+ if(!silent||!same){
+   const scroll=modal.scrollTop
+   drawLedger()
+   if(silent)modal.scrollTop=scroll
+  }else if($('#moneyHistory')){$('#moneyHistory').innerHTML=auditLines();if($('#fresh'))$('#fresh').textContent='Actualisé à '+new Date(lastLedger).toLocaleTimeString('fr-FR')+' · toutes les 30 s'}
  else if($('#fresh'))$('#fresh').textContent='Actualisé à '+new Date(lastLedger).toLocaleTimeString('fr-FR')+' · toutes les 30 s'
  }catch(e){if(epoch===conn&&$('#ledgerView')){ledger=null;show('Trésorerie','<p>'+esc(e.message)+'</p>'+button('reloadbook','Réessayer','soft','RefreshCw'))}}
  finally{readingLedger=false}
