@@ -626,7 +626,7 @@ function openGroup(id){
  ${topics.map(s=>`<div class="item">${tile('FileText',g.col)+button('subject:'+s.id,`<b>${esc(s.name)}</b><small>${esc(s.owner||'Équipe '+g.name)}</small>`,'grow')+(rights(s.id)?round('editsubject:'+s.id,'Pencil','Modifier '+s.name):round('access:'+s.id,'KeyRound','Demander l’accès'))}</div>`).join('')||'<p class="muted small">Ajoute un premier sujet pour organiser ce domaine.</p>'}</div>
  <div><div class="spread"><h3>Questions</h3>${button('askgroup:'+id,'Poser une question','link','MessageCirclePlus')}</div>${qlist(qs)}</div>
  <div><h3>Tâches du domaine</h3>${tasklist(state.tasks.filter(t=>t.pole===g.name))}</div>${events.length?`<div><h3>Événements liés</h3>${eventRows(events)}</div>`:''}
- <div><h3>${id==='p6'?'Édition des montants':'Volontaires'}</h3><p class="small muted space">${esc(state.people.filter(p=>jobIds(p).includes(id)).map(p=>p.name).join(' · ')||'Personne pour le moment')}</p></div>`)
+ <div><h3>${id==='p6'?'Équipe de trésorerie':'Volontaires'}</h3><p class="small muted space">${esc(state.people.filter(p=>jobIds(p).includes(id)).map(p=>p.name).join(' · ')||'Personne pour le moment')}</p></div>`)
 }
 const eventOptions=()=>[['','Aucun événement'],...state.events.map(e=>[e.id,e.title+' · '+short(e.date)])]
 function editSubject(gid,id){
@@ -971,7 +971,7 @@ function access(id){
  if(!fetchItem(id))return
  const pending=state.requests.some(r=>r.user===me().id&&r.target===id&&r.status==='wait')
  const locked=(group(id)||subject(id))&&(id==='p6'||domainOf(fetchItem(id))==='p6')
- show('Droit de modification',`<p class="word"><b>${esc(itemTitle(fetchItem(id)))}</b></p>`+(locked?'<p>Seuls les trésoriers et la présidente peuvent modifier cet espace.</p>'+button('chooseJobs','Mes jobs','soft','KeyRound'):pending?'<p class="box">Demande en attente auprès du bureau restreint.</p>':form('request:'+id,'<p>La présidente ou un VP peut accorder un accès permanent à cet élément, jusqu’à révocation.</p>'+textfield('reason','Pourquoi veux-tu le modifier ? (facultatif)','',false),'Demander l’accès')),itemLink(id))
+ show('Droit de modification',`<p class="word"><b>${esc(itemTitle(fetchItem(id)))}</b></p>`+(locked?'<p>La modification des sujets de trésorerie reste réservée aux trésoriers et à la présidente. Les montants se gèrent dans le tableau.</p>'+button('chooseJobs','Mes jobs','soft','KeyRound'):pending?'<p class="box">Demande en attente auprès du bureau restreint.</p>':form('request:'+id,'<p>La présidente ou un VP peut accorder un accès permanent à cet élément, jusqu’à révocation.</p>'+textfield('reason','Pourquoi veux-tu le modifier ? (facultatif)','',false),'Demander l’accès')),itemLink(id))
 }
 function control(){
  mark('rights')
@@ -1544,7 +1544,7 @@ function members(id){
  return
  }
  const m=state.membership.find(u=>u.id===id);if(!m)return
- show('Accès de '+m.name,form('member:'+id,`<div class="box word">${esc(m.email)}<br>Rôle demandé · ${esc(asksTreasury(m)?'Trésorier':m.requested||m.role)}</div>`+select('role','Rôle accordé',roles,m.role)+select('status','Accès',[['active','Accepter ou maintenir'],['declined','Refuser'],['suspended','Suspendre']],'active')+'<b>Pôles gérés par ce responsable</b><div class="half">'+state.groups.filter(g=>g.id!=='p6').map(g=>check('leads',esc(g.name),m.leads.includes(g.id),g.id)).join('')+'</div><small>Le rôle Trésorier remplace le poste actuel et autorise la modification des montants. La présidente conserve cet accès.</small>','Confirmer les droits'),'members')
+ show('Accès de '+m.name,form('member:'+id,`<div class="box word">${esc(m.email)}<br>Rôle demandé · ${esc(asksTreasury(m)?'Trésorier':m.requested||m.role)}</div>`+select('role','Rôle accordé',roles,m.role)+select('status','Accès',[['active','Accepter ou maintenir'],['declined','Refuser'],['suspended','Suspendre']],'active')+'<b>Pôles gérés par ce responsable</b><div class="half">'+state.groups.filter(g=>g.id!=='p6').map(g=>check('leads',esc(g.name),m.leads.includes(g.id),g.id)).join('')+'</div><small>Le rôle Trésorier remplace le poste actuel et autorise la modification des montants. Les rôles Présidente et VP incluent aussi la gestion des montants.</small>','Confirmer les droits'),'members')
 }
 icons.Lock='<rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>'
 // Une candidature est un souhait. Les rôles validés viennent toujours du serveur.
@@ -1561,7 +1561,7 @@ function jobChoices(p){
  let financeBlock=''
  if(group('p6')){
    const allowed=treasuryRole(p),wish=p.groups.includes('p6')
-   const info=allowed?'Rôle validé · Édition autorisée':p.role==='VP'?'VP · Contrôle des écarts, remboursements et changements. Montants en lecture seule.':'Modification réservée à la présidente et aux trésoriers validés.'
+   const info=allowed?'Rôle validé · Édition autorisée':p.role==='VP'?(ledger?(peutSaisir()?'VP · Contrôle et modification des montants':'VP · Contrôle disponible, édition en attente d’activation'):'VP · Ouvre le tableau pour vérifier tes droits de saisie.'):'La présidente, les VP et les trésoriers validés peuvent modifier les montants.'
    financeBlock=`<div class="jobBank"><div class="row">${tile('KeyRound','stone')}<div><b>Trésorerie</b><small>${info}</small></div></div>`
    if(allowed||p.owner||p.role==='VP'){
     if(allowed||wish)financeBlock+='<input type="hidden" name="groups" value="p6">'
@@ -1653,6 +1653,8 @@ const headers=[['Catégorie','Dépenses'],['Listeux','À envoyer','Envoyé','Re�
 let lastLedger=0,readingLedger=false
 // Les contrôles se fondent exclusivement sur les données déjà lisibles par ce compte.
 const controlePermis=()=>!!state&&bureau()
+const compteEditeur=()=>!!state&&(finance()||me().role==='VP')
+const peutSaisir=(book=ledger)=>compteEditeur()&&!!book&&(book.canEdit===true||book.canEdit==null&&(finance()||me().role==='VP'&&!!book.urls?.length))
 const moneyEvents=()=> (state?.log||[]).filter(s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d · .+ · Trésorerie mise à jour$/.test(s))
 function auditLines(){
  const logs=moneyEvents()
@@ -1701,14 +1703,14 @@ function financeSync(old){
 
 function stats(){
  if(!ledger)return '<p class="small muted">Ouvre le tableau pour consulter le solde, les recettes et les dépenses.</p>'
- return `<section class="money"><div><small>Solde disponible</small><strong>${ledger.net===null?'À confirmer':euros(ledger.net)}</strong></div><div><small>Recettes brutes</small><strong>${euros(ledger.gross)}</strong></div><div><small>Dépenses</small><strong>${euros(ledger.charge)}</strong></div></section><small>${ledger.net===null?'Le solde doit être confirmé par la trésorerie avant toute commande.':'Solde confirmé par la trésorerie.'} Les recettes correspondent aux virements reçus.</small>`
+ return `<section class="money"><div><small>Solde disponible</small><strong>${ledger.net===null?'À confirmer':euros(ledger.net)}</strong></div><div><small>Recettes brutes</small><strong>${euros(ledger.gross)}</strong></div><div><small>Dépenses</small><strong>${euros(ledger.charge)}</strong></div></section><small>${ledger.net===null?'Le solde reste à confirmer par la trésorerie ou le bureau restreint avant toute commande.':'Solde confirmé.'} Les recettes correspondent aux virements reçus.</small>`
 }
 function drawLedger(){
  if(!ledger||!state)return
  if(![0,1].includes(tabNum)&&!(tabNum===2&&controlePermis()))tabNum=0
- const audit=tabNum===2, f=finance()&&!audit, url=ledger.urls?.[tabNum],rows=ledger.rows[tabNum]
+ const audit=tabNum===2, f=peutSaisir()&&!audit, url=ledger.urls?.[tabNum],rows=ledger.rows[tabNum]
  let table=audit?ledgerControl():`<div tabindex="0" class="scrollTable"><table><thead><tr>${headers[tabNum].map(h=>'<th scope="col">'+esc(h)+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr tabindex="-1" id="financeRow'+r.line+'">'+r.cells.map((v,i)=>!i?'<th scope="row">'+esc(v)+'</th>':'<td>'+(f?button('money:'+tabNum+'.'+r.line+'.'+(i+1),euros(v),'amount','','Modifier '+r.cells[0]+' · '+headers[tabNum][i]):euros(v))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
- show('Tableau de trésorerie',`<div class="spread">${badge(audit?'Contrôle du bureau':f?'Édition autorisée':me().role==='VP'?'VP · Consultation et contrôle':'Lecture seule',audit?'rose':'stone',audit?'ShieldCheck':'Wallet')}<div class="group">${round('reloadbook','RefreshCw','Actualiser')+button('expand',wide?'Réduire':'Plein écran','soft',wide?'Minimize2':'Maximize2')}</div></div>${stats()}<div class="spread"><div class="group wrap">${['Dépenses','Montants individuels',...(controlePermis()?['Contrôle']:[])].map((n,i)=>button('sheet:'+i,n,'chip '+(i===tabNum?'active':''))).join('')}</div>${f?button('money:2.2.2',ledger.net===null?'Valider le solde':'Réviser le solde','link','Pencil'):''}</div><div id="ledgerView" class="stack">${table}${f?'<small>Touche une case pour la modifier. Une modification du tableau demande une nouvelle validation du solde.</small>':''}</div><div class="spread"><small id="fresh">Actualisé à ${new Date(lastLedger).toLocaleTimeString('fr-FR')} · toutes les 30 s</small>${f&&url?`<a class="sheetlink" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon('ExternalLink')} Ouvrir Google Sheets</a>`:''}</div>${f&&url?'<small>L’éditeur Google nécessite un accès au fichier. Tu peux modifier les montants directement ici avec ton rôle.</small>':''}`,group('p6')?'domain:p6':'')
+ show('Tableau de trésorerie',`<div class="spread">${badge(audit?'Contrôle du bureau':f?'Édition autorisée':me().role==='VP'?'VP · Consultation et contrôle':'Lecture seule',audit?'rose':'stone',audit?'ShieldCheck':'Wallet')}<div class="group">${round('reloadbook','RefreshCw','Actualiser')+button('expand',wide?'Réduire':'Plein écran','soft',wide?'Minimize2':'Maximize2')}</div></div>${stats()}${me().role==='VP'&&!peutSaisir()?'<small class="box">VP · Le serveur autorise pour l’instant la consultation et le contrôle. La modification des montants attend la mise à jour du serveur.</small>':''}<div class="spread"><div class="group wrap">${['Dépenses','Montants individuels',...(controlePermis()?['Contrôle']:[])].map((n,i)=>button('sheet:'+i,n,'chip '+(i===tabNum?'active':''))).join('')}</div>${peutSaisir()?button('money:2.2.2',ledger.net===null?'Valider le solde':'Réviser le solde','link','Pencil'):''}</div><div id="ledgerView" class="stack">${table}${f?'<small>Touche une case pour la modifier. Une modification du tableau demande une nouvelle validation du solde.</small>':''}</div><div class="spread"><small id="fresh">Actualisé à ${new Date(lastLedger).toLocaleTimeString('fr-FR')} · toutes les 30 s</small>${f&&url?`<a class="sheetlink" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon('ExternalLink')} Ouvrir Google Sheets</a>`:''}</div>${f&&url?'<small>L’éditeur Google nécessite un accès au fichier. Tu peux modifier les montants directement ici avec ton rôle.</small>':''}`,group('p6')?'domain:p6':'')
  modal.classList.add('finance')
  modal.classList.toggle('maxi',wide)
 }
@@ -1722,7 +1724,7 @@ async function openLedger(silent=false){
  if(epoch!==conn||!state||activeUser!==viewer||me().role!==role||!$('#ledgerView'))return
  if(r.access==='out')return signout('Session terminée.')
  if(!r.ledger)throw Error('Tableur indisponible.')
- const same=r.ledger.version===ledger?.version
+ const same=r.ledger.version===ledger?.version&&peutSaisir(r.ledger)===peutSaisir(ledger)
  ledger=r.ledger;lastLedger=Date.now()
  if(!$('#ledgerView'))return
  if(!silent||!same){
@@ -1735,7 +1737,7 @@ async function openLedger(silent=false){
  finally{readingLedger=false}
 }
 function moneyForm(key){
- if(!finance()||!ledger)return
+ if(!peutSaisir())return
  const [tab,line,column]=key.split('.').map(Number)
  const data=tab===2?['Solde disponible',ledger.net]:ledger.rows[tab].find(x=>x.line===line)?.cells
  if(!data)return
@@ -1744,7 +1746,7 @@ function moneyForm(key){
  show(tab===2?'Confirmer le solde':String(data[0]),form('ledgerWrite',hidden+input('amount',headers[tab][column-1]+' (€)',typeof val==='number'?val:'','text','inputmode="decimal" maxlength="12"')+'<small>'+(tab===2?'Saisis le montant réellement disponible après rapprochement bancaire. Un champ vide retire la validation.':'Un champ vide efface cette case. Les autres montants restent inchangés.')+'</small>',tab===2?'Confirmer':'Enregistrer dans le tableau'),'backLedger')
 }
 async function saveMoney(v){
- if(!finance()||busy||!ledger)return
+ if(!peutSaisir()||busy)return
  const epoch=conn
  toggleBusy(true)
  try{
