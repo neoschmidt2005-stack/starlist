@@ -229,6 +229,28 @@ button:disabled{opacity:.6;cursor:default}
 @media(max-width:855px){.portal{grid-template-columns:1fr;max-width:580px;min-height:0}.skytext{padding:42px 12px 77px}.skytext strong{font-size:3.85rem}.gate{padding:32px 38px;gap:15px}.gate h1{max-width:100%}.gate .eyebrow{font-size:.75rem}.skytext span:last-child{display:none}}
 @media(max-width:620px){.portal{border-radius:20px}.gate{padding:24px}.skytext{padding:36px 12px 60px}.skytext strong{font-size:clamp(2rem,12vw,4rem)}.gate p{font-size:1rem}.scrollTable th[scope=row]{max-width:106px}.tools .round{width:37px}.stack .half{gap:8px}.waiting{font-size:.9rem}.preview-strip{gap:5px}}
 
+
+.jobCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:9px}
+.jobCards label.jobCard,.jobBank .bankCheck{margin:0;display:flex;flex-direction:row;align-items:center;gap:11px;cursor:pointer;min-height:48px}
+.jobCards label.jobCard{min-width:0;border:1px solid var(--rule);border-radius:16px;padding:12px}
+.jobCards .jobCard:has(:checked){background:var(--pale);border-color:var(--brand)}
+.jobCard input[type=checkbox],.jobBank input[type=checkbox]{flex:none;width:20px;height:20px;accent-color:var(--brand);margin:0}
+.jobCard .tile{height:32px;width:32px;flex-shrink:0;border-radius:10px}
+.jobCard .tile svg{width:18px;height:18px}
+.jobCard b,.jobBank b{font-size:.96rem}
+.jobCard small,.jobBank small{display:block;color:var(--muted);font-size:.79rem;line-height:1.42;font-weight:450;margin-top:3px}
+.jobBank{border:1px dashed var(--muted);padding:14px 16px;border-radius:16px}
+.quick .chip.choose{background:var(--brand);color:var(--surface);font-weight:700}
+.dhead:has(.inboxLive){flex-wrap:wrap}
+.inboxLive{background:var(--pale);color:var(--brand);padding:6px 12px;border-radius:10px;font-size:.81rem;flex:0 0 100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview-strip a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin:6px}
+.bar .lockNav{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--muted)}
+.lockNav svg{width:15px;height:15px}
+@media(max-width:600px){.preview-strip{justify-content:center;flex-wrap:wrap}.preview-strip b{display:inline}.preview-strip a{font-size:.8rem}.jobCard{padding:10px}}
+
+.bar nav{min-width:0;gap:clamp(10px,1.24vw,22px);overflow-x:auto;scrollbar-width:none;flex-shrink:1}
+.bar nav button{flex:none}
+@media(max-width:1010px){.bar nav{width:100%;gap:16px;align-self:stretch}.bar nav button{font-size:.88rem}.bar .lockNav{padding-right:7px}}
 </style></head>
 <body><header><div class="frame bar row" id="bar"></div></header>
 <main class="frame" id="main"></main>
@@ -326,7 +348,7 @@ const person=id=>state.people.find(p=>p.id===id)
 const domainByName=n=>state.groups.find(g=>normString(g.name)===normString(n))
 const subscriptions=gid=>state.people.filter(p=>p.groups.includes(gid)&&p.id!==me().id)
 function defaultGroup(e){return domainByName(e?.pole||'')?.id||state.groups.find(g=>g.events.includes(e?.id))?.id||state.groups[0].id}
-const groupNames=p=>p.groups.map(id=>group(id)?.name).filter(Boolean).join(' · ')
+const groupNames=p=>jobIds(p).map(id=>group(id)?.name).filter(Boolean).join(' · ')
 const context=q=>[...new Set([group(q.group)?.name,subject(q.subject)?.name,event(q.event)?.title].filter(Boolean))].join(' · ')
 const interested=q=>q.followers.includes(me().id)||(!q.muted?.includes(me().id)&&(me().groups.includes(q.group)||q.author===me().id))
 const mineAlerts=()=>state.alerts.filter(a=>a.to===me().id)
@@ -347,10 +369,11 @@ function popAlert(a){
 }
 function alertsPanel(){
  const rows=mineAlerts()
- show('Notifications',`<div class="spread"><b>${esc(me().name)} · ${plural(unread().length,'non lue','non lues')}</b>${rows.length?button('readAll','Tout marquer comme lu','link'):''}</div>
+ show('Notifications',`${reviewQueue()}<div class="spread"><b>${esc(me().name)} · ${plural(unread().length,'non lue','non lues')}</b>${rows.length?button('readAll','Tout marquer comme lu','link'):''}</div>
  ${rows.map(a=>{if(a.action)return button(a.action,tile('Bell')+'<b class="grow word">'+esc(a.kind)+'</b>','notificationLine '+(!a.read?'unread':''));let q=question(a.question);if(!q)return '';return button('q:'+q.id,`${tile(group(q.group)?.ic||'FolderOpen',group(q.group)?.col||'stone')}<span class="grow word"><b>${esc(a.kind)} · ${esc(group(q.group)?.name||'Domaine archivé')}</b><br>${esc(q.title)}</span>`,'notificationLine '+(!a.read?'unread':''))}).join('')||'<p class="box">Aucune notification pour ce profil. Les questions de tes domaines apparaîtront ici.</p>'}
- <div class="row wrap">${button('rights','Autorisations','soft','KeyRound')+button('follow','Questions à suivre','soft','MessagesSquare')+button('profile','Mes domaines','soft','Settings')}</div>
+ <div class="row wrap">${button('rights','Autorisations','soft','KeyRound')+button('follow','Questions à suivre','soft','MessagesSquare')+button('chooseJobs','Mes jobs','soft','ListChecks')}</div>
  <small>Les nouvelles questions de tes domaines arrivent ici.</small>`)
+ modal.dataset.panel='alerts'
 }
 function profile(){
  const p=me()
@@ -364,7 +387,7 @@ function profile(){
 
 
 
- form('profile',`<div class="spacer"></div><div class="row"><span class="avatar">${esc(p.initials)}</span><b>${esc(p.name)}</b></div>${badge(p.role,'stone')}<div class="row wrap">${button('custom','Mon accueil','soft','SlidersHorizontal')+button('rights','Autorisations','soft','KeyRound')+button('trash','Corbeille','soft','Trash2')}</div><div class="stack"><b>Mes domaines et services</b><div class="half">${state.groups.map(g=>check('groups',esc(g.name),p.groups.includes(g.id),g.id)).join('')}</div><small>Chaque domaine sélectionné ajoute ses nouvelles questions à tes notifications. Les droits de modification du budget dépendent du rôle.</small></div>${check('notifications','Afficher les alertes en haut du site',p.notifications)}`))
+ form('profile',`<div class="spacer"></div><div class="row"><span class="avatar">${esc(p.initials)}</span><b>${esc(p.name)}</b></div>${badge(p.role,'stone')}<div class="row wrap">${button('custom','Mon accueil','soft','SlidersHorizontal')+button('rights','Autorisations','soft','KeyRound')+button('trash','Corbeille','soft','Trash2')}</div><h3>Mes jobs</h3>${jobChoices(p)}${check('notifications','Afficher les alertes en haut du site',p.notifications)}`))
 }
 
 
@@ -468,13 +491,16 @@ function flash(message,undo=false){
 function close(){if(modal.open)modal.close();modal.innerHTML=''}
 function show(title,html,back='',focus=''){
  modal.classList.remove('finance','maxi');toast.innerHTML='';modal.innerHTML=`<div class="line dhead"><div class="row">${back?round(back,'ChevronLeft','Retour'):''}<h2 id="modalTitle" class="word">${esc(title)}</h2></div>${round('close','X','Fermer')}</div><div class="dcontent stack">${html}</div>`
+ delete modal.dataset.panel
+ const editor=modal.querySelector('[data-form]')
+ if(editor&&state)editor.dataset.revision=String(state.version)
  if(!modal.open)modal.showModal();modal.scrollTop=0;if(focus)modal.querySelector(focus)?.focus()
 }
 function heading(t,sub,extra=''){return `<div class="headline spread"><div><h1>${t}</h1><p class="muted">${sub}</p></div>${extra}</div>`}
 function render(){
  $('footer .group').innerHTML=icon('ShieldCheck')+'<span id="syncStatus">Espace privé</span>'
  document.documentElement.dataset.theme=theme||'light'
- bar.innerHTML=button('nav:0',logo,'logo')+`<nav aria-label="Navigation principale">${pages.map((t,i)=>button('nav:'+i,t,page===i?'active':'')).join('')}</nav><div class="tools row">${round('search','Search','Rechercher')+round('theme',theme==='dark'?'Sun':'Moon','Changer de thème')+round('alerts','Bell','Notifications',unread().length?'alert':'')+button('profile','<span class="avatar">'+esc(me().initials)+'</span>'+icon('ChevronDown'),'profile','', 'Mon profil')}</div>`
+ bar.innerHTML=button('nav:0',logo,'logo')+`<nav aria-label="Navigation principale">${pages.map((t,i)=>button('nav:'+i,t,page===i?'active':'')).join('')}${button('locked','Mode campagne','lockNav','Lock','Mode campagne · En maintenance')}</nav><div class="tools row">${round('search','Search','Rechercher')+round('theme',theme==='dark'?'Sun':'Moon','Changer de thème')+round('alerts','Bell','Notifications',(unread().length||candidateList().length)?'alert':'')+button('profile','<span class="avatar">'+esc(me().initials)+'</span>'+icon('ChevronDown'),'profile','', 'Mon profil')}</div>`
  main.innerHTML=[home,campaigns,organisation,meetings,questions,team,announcements,toolsPage][page]()
  const active=bar.querySelector('nav .active'),nav=bar.querySelector('nav')
  active.setAttribute('aria-current','page')
@@ -540,7 +566,7 @@ function calendar(){
 }
 function eventRows(ev){return ev.map(e=>`<div class="item">${tile(...types[e.k])}${button('event:'+e.id,`<b>${esc(e.title)}</b><small>${long(e.date)} · ${time(e)}${e.confirmed?'':' *'} · ${esc(e.place)}</small>`,'grow')}${round('edit:'+e.id,'Pencil','Modifier '+e.title)}</div>`).join('')||'<p class="muted">Aucun événement pour le moment.</p>'}
 function tasklist(tasks){
- return '<div>'+ (tasks.map(t=>`<div class="item">${button('check:'+t.id,`<span>${t.done?icon('Check'):''}</span>`,'tick '+(t.done?'on':''),'',t.done?'Rouvrir '+t.title:'Terminer '+t.title)}${button('taskedit:'+t.id,`<b>${esc(t.title)}</b><small>${esc(t.pole)}</small>`,'grow')}${!t.who&&!t.done?button('claim:'+t.id,'Je m’en occupe','link'):''}${t.date?'<small>'+short(t.date)+'</small>':''}</div>`).join('')||'<p class="muted space">Rien à faire pour le moment.</p>')+'</div>'
+ return '<div>'+ (tasks.map(t=>`<div class="item">${button('check:'+t.id,`<span>${t.done?icon('Check'):''}</span>`,'tick '+(t.done?'on':''),'',t.done?'Rouvrir '+t.title:'Terminer '+t.title)}${button('taskedit:'+t.id,`<b>${esc(t.title)}</b><small>${esc(t.pole)}</small>`,'grow')}${!t.who&&!t.done&&!bankGuard(t)?button('claim:'+t.id,'Je m’en occupe','link'):''}${t.date?'<small>'+short(t.date)+'</small>':''}</div>`).join('')||'<p class="muted space">Rien à faire pour le moment.</p>')+'</div>'
 }
 function qlist(qs){
  return '<div>'+(qs.map(q=>`<div class="item">${button('q:'+q.id,`<b>${esc(q.title)}</b><small>${esc(context(q))} · ${plural(q.answers.length,'réponse')}</small>`,'grow')}${q.solved?badge(q.decision?'Acté':'Résolue','mint'):q.answers.length?badge('En discussion','violet'):badge('Sans réponse','golden')}</div>`).join('')||'<p class="muted space">Aucune question ici pour le moment.</p>')+'</div>'
@@ -576,14 +602,14 @@ function editgroup(id){
 function openGroup(id){
  const g=group(id),topics=state.topics.filter(s=>s.group===g.id),qs=state.qs.filter(q=>q.group===g.id),on=me().groups.includes(g.id)
  const events=state.events.filter(e=>g.events.includes(e.id)||domainByName(e.pole)===g||topics.some(t=>t.event===e.id)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))
- show(g.name,`<div class="spread">${controls(id,'editgroup')+button('subscribe:'+id,on?'Domaine suivi':'Suivre ce domaine',on?'soft active':'soft',on?'BellRing':'Bell')}</div>
+ show(g.name,`<div class="spread">${controls(id,'editgroup')+(id==='p6'?button('chooseJobs','Mes jobs','soft','KeyRound'):button('subscribe:'+id,on?'Quitter ce job':'Je participe',on?'soft active':'soft',on?'Check':'Plus'))}</div>
  <p class="word">${esc(g.body||g.desc)}</p>
  ${g.id==='p6'?stats()+button('budget','Tableau de trésorerie','primary','Wallet'):''}
  <div><div class="spread"><h3>Sujets</h3>${(rights(g.id)?button('addsubject:'+g.id,'Ajouter un sujet','link','Plus'):button('access:'+g.id,'Demander l’accès','link','KeyRound'))}</div>
  ${topics.map(s=>`<div class="item">${tile('FileText',g.col)+button('subject:'+s.id,`<b>${esc(s.name)}</b><small>${esc(s.owner||'Équipe '+g.name)}</small>`,'grow')+(rights(s.id)?round('editsubject:'+s.id,'Pencil','Modifier '+s.name):round('access:'+s.id,'KeyRound','Demander l’accès'))}</div>`).join('')||'<p class="muted small">Ajoute un premier sujet pour organiser ce domaine.</p>'}</div>
  <div><div class="spread"><h3>Questions</h3>${button('askgroup:'+id,'Poser une question','link','MessageCirclePlus')}</div>${qlist(qs)}</div>
  <div><h3>Tâches du domaine</h3>${tasklist(state.tasks.filter(t=>t.pole===g.name))}</div>${events.length?`<div><h3>Événements liés</h3>${eventRows(events)}</div>`:''}
- <div><h3>Profils qui suivent ce domaine</h3><p class="small muted space">${esc(state.people.filter(p=>p.groups.includes(id)).map(p=>p.name).join(' · ')||'Personne pour le moment')}</p></div>`)
+ <div><h3>${id==='p6'?'Équipe validée':'Volontaires'}</h3><p class="small muted space">${esc(state.people.filter(p=>jobIds(p).includes(id)).map(p=>p.name).join(' · ')||'Personne pour le moment')}</p></div>`)
 }
 const eventOptions=()=>[['','Aucun événement'],...state.events.map(e=>[e.id,e.title+' · '+short(e.date)])]
 function editSubject(gid,id){
@@ -653,7 +679,7 @@ function detail(id){
  let e=event(id),[ic,color]=types[e.k],on=me().helps.includes(id),qs=state.qs.filter(q=>q.event===id),tasks=state.tasks.filter(t=>t.event===id),steps=plans[id]||plans[e.k==='Allôs'?'allos':'']
  show(e.title,`<div class="spread"><div class="row">${tile(ic,color)}<div><h3>${long(e.date)} ${e.date.slice(0,4)}</h3><p class="brand">${time(e)}</p></div></div>${(rights(id)?controls(id,'edit'):button('edit:'+id,'Horaires','soft','Clock3')+button('access:'+id,'Demander l’accès','link','KeyRound'))}</div>
  <div class="group wrap">${badge(e.place,'stone','MapPin')+badge(e.pole,color,'Users')+(e.confirmed?badge('Horaire confirmé','mint'):badge('Horaire proposé','golden'))}</div>
- <p class="word">${esc(e.note)}</p>${timingWarning(e)}<div class="row wrap">${button('help:'+id,on?'Je participe':'Je donne un coup de main',on?'soft active':'primary',on?'Check':'HandHeart')+button('ask:'+id,'Poser une question','soft','MessageCirclePlus')}</div>
+ <p class="word">${esc(e.note)}</p>${timingWarning(e)}<div class="row wrap">${(!on&&bankGuard(e)?button('chooseJobs','Demander l’accord du bureau','soft','KeyRound'):button('help:'+id,on?'Je participe':'Je donne un coup de main',on?'soft active':'primary',on?'Check':'HandHeart'))+button('ask:'+id,'Poser une question','soft','MessageCirclePlus')}</div>
  ${steps?`<section class="stack box"><h3>Déroulé</h3><div>${steps.map(([t,d])=>`<div class="step"><div><b>${t}</b><p class="muted">${d}</p></div></div>`).join('')}</div></section>`:''}
  ${plansKit[id]?`<div><h3>Matériel</h3><p class="space muted">${plansKit[id]}</p></div>`:''} 
  ${state.topics.filter(t=>t.event===id).map(t=>button('subject:'+t.id,esc(group(t.group)?.name+' · '+t.name),'subject','FileText')).join('')}
@@ -835,6 +861,7 @@ function saveEditor(f){
  const v=Object.fromEntries(data.entries())
  if(a==='goto'){close();setView(v.date,true);render();return}
  for(const k of ['groups','leads','pin'])v[k]=data.getAll(k)
+ if(!handleJobForm(a,v,id))return
  if(a==='portion')return recipeCard(id,Number(v.portions))
  if(a==='ledgerWrite')return saveMoney(v)
  if(a==='register')return requestAccount(v)
@@ -927,7 +954,7 @@ function access(id){
  if(!fetchItem(id))return
  const pending=state.requests.some(r=>r.user===me().id&&r.target===id&&r.status==='wait')
  const locked=(group(id)||subject(id))&&(id==='p6'||domainOf(fetchItem(id))==='p6')
- show('Droit de modification',`<p class="word"><b>${esc(itemTitle(fetchItem(id)))}</b></p>`+(locked?'<p>La présidente et les trésoriers gèrent cet espace. Le bureau ne peut pas déléguer ce droit.</p>':pending?'<p class="box">Demande en attente auprès du bureau restreint.</p>':form('request:'+id,'<p>La présidente ou un VP peut accorder un accès permanent à cet élément, jusqu’à révocation.</p>'+textfield('reason','Pourquoi veux-tu le modifier ? (facultatif)','',false),'Demander l’accès')),itemLink(id))
+ show('Droit de modification',`<p class="word"><b>${esc(itemTitle(fetchItem(id)))}</b></p>`+(locked?'<p>Seuls les trésoriers et la présidente peuvent modifier cet espace.</p>'+button('chooseJobs','Mes jobs','soft','KeyRound'):pending?'<p class="box">Demande en attente auprès du bureau restreint.</p>':form('request:'+id,'<p>La présidente ou un VP peut accorder un accès permanent à cet élément, jusqu’à révocation.</p>'+textfield('reason','Pourquoi veux-tu le modifier ? (facultatif)','',false),'Demander l’accès')),itemLink(id))
 }
 function control(){
  mark('rights')
@@ -994,7 +1021,7 @@ function editTask(id='',eid=''){
 function shortcuts(){
  const p=me(),news=state.posts.find(a=>!a.read.includes(p.id))||state.posts[0]
  const pins=(p.pins||['p1','p0','p6']).filter(group)
- return `<div class="spread quick"><div class="group wrap">${pins.map(id=>button(id==='p6'?'budget':'domain:'+id,esc(group(id).name),'chip',group(id).ic)).join('')}${round('custom','SlidersHorizontal','Personnaliser mon accueil')}</div>${news?button('post:'+news.id,esc(news.title)+(news.read.includes(p.id)?'':' •'),'link word','Megaphone'):''}</div>`
+ return `<div class="spread quick"><div class="group wrap">${button('chooseJobs','Mes jobs','chip choose','ListChecks')}${pins.map(id=>button(id==='p6'?'budget':'domain:'+id,esc(group(id).name),'chip',group(id).ic)).join('')}${round('custom','SlidersHorizontal','Personnaliser mon accueil')}</div>${news?button('post:'+news.id,esc(news.title)+(news.read.includes(p.id)?'':' •'),'link word','Megaphone'):''}</div>`
 }
 function custom(){
  const p=me()
@@ -1334,7 +1361,7 @@ function login(){
  location.assign(IDENTITY_URL+'?state='+nonce)
 }
 function register(){
- show('Mon inscription',form('register',input('name','Prénom ou nom affiché','','text','required maxlength="42"')+select('requested','Poste demandé',roles,'Membre')+'<b>Où veux-tu aider ?</b><div class="half">'+account.groups.map(([id,n])=>check('groups',esc(n),false,id)).join('')+'</div><small>Tu peux choisir autant de domaines que tu veux. Cela ne donne pas de droits de modification.</small>','Envoyer ma demande'))
+ show('Mon inscription',form('register',input('name','Prénom ou nom affiché','','text','required maxlength="42"')+select('requested','Poste demandé',roles,'Membre')+'<b>Où veux-tu aider ?</b><div class="half">'+account.groups.filter(([id])=>id!=='p6').map(([id,n])=>check('groups',esc(n),false,id)).join('')+'</div><small>Choisis autant de jobs que tu veux. Pour la trésorerie, demande le poste de trésorier au bureau.</small>','Envoyer ma demande'))
 }
 async function rpc(cmd,body={}){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000)
@@ -1365,6 +1392,7 @@ function applyResult(r){
 }
 function toggleBusy(on){
  busy=on
+ if(!on&&syncAgain&&!syncing){syncAgain=false;queueMicrotask(()=>sync(true))}
  document.body.classList.toggle('saving',on)
  document.querySelectorAll('[data-save]').forEach(x=>{x.disabled=on;x.setAttribute('aria-busy',String(on))})
 }
@@ -1386,28 +1414,60 @@ async function boot(){
  try{applyResult(await rpc('login',{proof,nonce}))}catch(e){signout(e.message)}
  }else if(token)await sync(true);else landing()
 }
+let syncAgain=false
+function refreshInbox(previous,candidates){
+ const present=modal.open, key=modal.dataset.panel
+ const newRequest=candidateList().some(m=>!candidates.has(m.id))
+ const a=unread().find(a=>!previous.has(a.id))||(newRequest?{action:'members',kind:'Nouvelle demande · Trésorerie'}:null)
+ if(present&&(key==='alerts'||key==='members'&&bureau())){
+  const y=modal.scrollTop
+  if(key==='alerts')alertsPanel()
+  else members()
+  modal.scrollTop=y
+ }else if(a&&me().notifications){
+  if(!present)popAlert(a)
+  else {
+   const head=modal.querySelector('.dhead')
+   if(head){
+    let signal=head.querySelector('.inboxLive')
+    if(!signal){
+     signal=document.createElement('span')
+     signal.className='inboxLive'
+     signal.setAttribute('role','status')
+     head.append(signal)
+    }
+    signal.textContent='Nouvelle notification · '+a.kind
+   }
+  }
+ }
+ if(a&&me().notifications)deviceNotice('Nouvelle activité sur STARLIST')
+}
 async function sync(force=false){
- if(!token||busy||syncing||document.hidden&&!force)return
+ if(!token||document.hidden&&!force)return
+ if(busy||syncing){if(force)syncAgain=true;return}
  const startConn=conn,saved=state?.version
  syncing=true
  try{
- const r=await rpc('sync',{version:force?0:state?.version||0})
- if(conn!==startConn||busy||saved!==state?.version)return
- if(r.same){message('À jour');return}
- if(!r.state){if(!state&&account.access===r.access&&modal.open)return;applyResult(r);return}
- const current=state?.people.find(u=>u.id===activeUser)
- if(modal.open&&current&&r.state.people.find(p=>p.id===activeUser)?.role===current.role){
-   if(r.version!==saved){changedRemote=true;message('Modifications disponibles')}
-   return
+  const r=await rpc('sync',{version:force?0:saved||0})
+  if(conn!==startConn||busy||saved!==state?.version)return
+  if(r.same){message('À jour');return}
+  if(!r.state){if(!state&&account.access===r.access&&modal.open)return;applyResult(r);return}
+  if(state&&r.version<=saved)return
+  const old=new Set((state?.alerts||[]).map(a=>a.id))
+  const candidates=new Set(state?candidateList().map(m=>m.id):[])
+  const previous=!!state
+  if(applyResult(r)&&previous)refreshInbox(old,candidates)
+ }catch(e){
+  if(!state){
+   if(!modal.open)main.innerHTML='<div class="panel stack">Connexion interrompue. Nouvel essai automatique.'+button('sync','Réessayer','soft','RefreshCw')+button('signout','Se déconnecter','link')+'</div>'
+   message('Hors connexion')
+  }else message('Hors connexion · Réessai automatique')
+ }finally{
+  syncing=false
+  if(syncAgain&&!busy){syncAgain=false;sync(true)}
  }
- const old=new Set((state?.alerts||[]).map(a=>a.id))
- if(applyResult(r)){
-  const a=unread().find(a=>!old.has(a.id))
-  if(a&&me().notifications){popAlert(a);deviceNotice('Nouvelle activité sur STARLIST')}
- }
- }catch(e){if(!state)signout(e.message);else message('Hors connexion · Réessai automatique')}
- finally{syncing=false}
 }
+
 function deviceNotice(text){
  if('Notification'in window&&Notification.permission==='granted'&&recall('alerts')==='1')try{new Notification('STARLIST',{body:text,tag:'starlist'})}catch{}
 }
@@ -1423,13 +1483,14 @@ async function mutate(cmd,id='',v={}){
  const seq=conn
  toggleBusy(true)
  try{
- const r=await rpc(cmd,{id,v})
+ const revision=Number(modal.querySelector('[data-form]')?.dataset.revision)||state.version
+ const r=await rpc(cmd,{id,v,version:revision})
  if(seq!==conn)return
  if(r.conflict){
   if(!applyResult(r))return
   changedRemote=false
   const editing=modal.querySelector('[data-form]')
-  if(!editing)close()
+  if(editing)editing.dataset.revision=String(state.version);else close()
   notice(editing?'La liste a changé. Ta saisie a été conservée. Vérifie les informations avant de valider de nouveau.':'La liste a changé. Vérifie la nouvelle version avant de recommencer.',true)
   return
  }
@@ -1453,20 +1514,85 @@ async function mark(id,cmd='read'){
  }catch{}
 }
 function team(){
- const count=state.membership.filter(m=>m.status==='pending').length
- const staff=bureau()?button('members','Inscriptions'+(count?' · '+count:''),'primary','Users'):''
+ const count=state.membership.filter(m=>m.status==='pending').length+candidateList().length
+ const staff=bureau()?button('members','Gérer les accès'+(count?' · '+count:''),'primary','Users'):''
  const members=[...state.people].sort((a,b)=>a.name.localeCompare(b.name,'fr'))
- return heading('Équipe',members.length+' membres validés sur 30',staff+button('rights','Autorisations','soft','KeyRound'))+`<div class="duo"><section class="panel stack"><h2>Annuaire</h2>${members.map(p=>`<div class="item"><span class="avatar">${esc(p.initials)}</span><div class="grow word"><b>${esc(p.name)} · ${esc(p.role)}</b><p class="small muted">${esc(groupNames(p)||'Aucun domaine')}</p></div>${p===me()?button('profile','Mon profil','link'):''}</div>`).join('')}</section><section class="panel stack"><h2>Mes engagements</h2><div class="row wrap">${me().groups.map(id=>group(id)?button('domain:'+id,esc(group(id).name),'chip',group(id).ic):'').join('')}</div><div>${eventRows(me().helps.map(event).filter(Boolean))}</div>${button('nav:1','Parcourir les événements','soft','CalendarDays')}</section></div>`
+ return heading('Équipe',members.length+' membres validés sur 30',staff+button('chooseJobs','Mes jobs','soft','ListChecks')+button('rights','Autorisations','soft','KeyRound'))+`<div class="duo"><section class="panel stack"><h2>Annuaire</h2>${members.map(p=>`<div class="item"><span class="avatar">${esc(p.initials)}</span><div class="grow word"><b>${esc(p.name)} · ${esc(p.role)}</b><p class="small muted">${esc(groupNames(p)||'Aucun domaine')}</p></div>${p===me()?button('profile','Mon profil','link'):''}</div>`).join('')}</section><section class="panel stack"><h2>Mes engagements</h2><div class="row wrap">${jobIds(me()).map(id=>group(id)?button('domain:'+id,esc(group(id).name),'chip',group(id).ic):'').join('')}</div><div>${eventRows(me().helps.map(event).filter(Boolean))}</div>${button('nav:1','Parcourir les événements','soft','CalendarDays')}</section></div>`
 }
 function members(id){
  if(!bureau())return
  if(!id){mark('members')
- return show('Inscriptions',`<p>Vérifie l’adresse Google avant de valider le rôle et les responsabilités.</p>${[...state.membership].sort((a,b)=>(b.status==='pending')-(a.status==='pending')).map(m=>`<div class="item"><div class="grow word"><b>${esc(m.name)}</b> · ${esc(({pending:'À valider',active:m.role,declined:'Refusé',suspended:'Suspendu'})[m.status])}<p class="small">${esc(m.email)}</p></div>${m.owner||m.id===activeUser?'':button('member:'+m.id,'Gérer','soft')}</div>`).join('')}`)
+ show('Inscriptions et rôles','<small>Vérifie l’adresse et le souhait de la personne avant de lui attribuer le rôle Trésorier. Les anciens abonnés au domaine apparaissent aussi parmi les intéressés.</small>'+peopleTable())
+ modal.dataset.panel='members'
+ return
  }
  const m=state.membership.find(u=>u.id===id);if(!m)return
- show('Accès de '+m.name,form('member:'+id,`<div class="box word">${esc(m.email)}<br>Rôle demandé · ${esc(m.requested||m.role)}</div>`+select('role','Rôle accordé',roles,m.role)+select('status','Accès',[['active','Accepter ou maintenir'],['declined','Refuser'],['suspended','Suspendre']],'active')+'<b>Pôles gérés par ce responsable</b><div class="half">'+state.groups.map(g=>check('leads',esc(g.name),m.leads.includes(g.id),g.id)).join('')+'</div><small>L’équipe de trésorerie et la présidente gardent seules le droit de modifier les montants.</small>','Confirmer les droits'),'members')
+ show('Accès de '+m.name,form('member:'+id,`<div class="box word">${esc(m.email)}<br>Rôle demandé · ${esc(asksTreasury(m)?'Trésorier':m.requested||m.role)}</div>`+select('role','Rôle accordé',roles,m.role)+select('status','Accès',[['active','Accepter ou maintenir'],['declined','Refuser'],['suspended','Suspendre']],'active')+'<b>Pôles gérés par ce responsable</b><div class="half">'+state.groups.filter(g=>g.id!=='p6').map(g=>check('leads',esc(g.name),m.leads.includes(g.id),g.id)).join('')+'</div><small>Le rôle Trésorier remplace le poste actuel et autorise la modification des montants. La présidente conserve cet accès.</small>','Confirmer les droits'),'members')
 }
+icons.Lock='<rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>'
+// Une candidature est un souhait. Les rôles validés viennent toujours du serveur.
+const treasuryRole=p=>!!p&&['Présidente','Trésorier'].includes(p.role)
+const asksTreasury=p=>!!p&&p.status==='active'&&!p.owner&&!treasuryRole(p)&&p.groups.includes('p6')
+const jobIds=p=>[...new Set([...p.groups.filter(id=>id!=='p6'),...(treasuryRole(p)?['p6']:[])])]
+const candidateList=()=>state&&bureau()?state.membership.filter(asksTreasury):[]
+const isTreasuryItem=x=>!!x&&(x.group==='p6'||domainByName(x.pole||'')?.id==='p6'||(x.event&&domainByName(event(x.event)?.pole||'')?.id==='p6'))
+function jobChoices(p){
+ const cards=state.groups.filter(g=>g.id!=='p6').map(g=>{
+  const n=state.people.filter(x=>x.id!==p.id&&x.groups.includes(g.id)).length
+  return `<label class="jobCard"><input type="checkbox" name="groups" value="${esc(g.id)}" ${p.groups.includes(g.id)?'checked':''}>${tile(g.ic,g.col)}<span class="grow word"><b>${esc(g.id==='p9'&&g.name==='Bureau'?'Soutien au bureau':g.name)}</b><small>${n?plural(n,'autre volontaire','autres volontaires'):'Ouvert à tous'}</small></span></label>`
+ }).join('')
+ let financeBlock=''
+ if(group('p6')){
+   const allowed=treasuryRole(p),wish=p.groups.includes('p6')
+   const info=allowed?'Rôle validé · Édition autorisée':p.owner?'Compte VP protégé · Lecture seule':'Réservée à la présidente et aux trésoriers validés.'
+   financeBlock=`<div class="jobBank"><div class="row">${tile('KeyRound','stone')}<div><b>Trésorerie</b><small>${info}</small></div></div>`
+   if(allowed||p.owner){
+    if(allowed||wish)financeBlock+='<input type="hidden" name="groups" value="p6">'
+   }else{
+    financeBlock+=`<label class="row bankCheck"><input type="checkbox" name="groups" value="p6" ${wish?'checked':''}><span>${wish?'Souhait transmis · Décocher pour retirer':'Demander l’accord du bureau'}</span></label><small>Après enregistrement, le bureau verra ta demande. Tu gardes la lecture seule jusqu’à validation de ton rôle.</small>`
+   }
+   financeBlock+='</div>'
+ }
+ return `<p class="small muted">Coche autant de jobs que tu veux. Tu recevras les questions des domaines choisis. Tu peux te retirer à tout moment. Ces choix ne changent pas ton rôle.</p><div class="jobCards">${cards}</div>${financeBlock}`
+}
+function chooseJobs(){
+ const p=me()
+ show('Mes jobs',form('profile',jobChoices(p)+(p.notifications?'<input type="hidden" name="notifications" value="on">':''),'Enregistrer mes choix'))
+}
+function reviewQueue(){
+ return candidateList().length?button('members',tile('KeyRound','rose')+'<span class="grow word"><b>Trésorerie · '+plural(candidateList().length,'intérêt à confirmer','intérêts à confirmer')+'</b><small>Voir les demandes et les anciens abonnés</small></span>','notificationLine unread'):''
+}
+function peopleTable(){
+ const rows=state.membership.slice().sort((a,b)=>(Number(b.status==='pending')+Number(asksTreasury(b)))-(Number(a.status==='pending')+Number(asksTreasury(a))))
+ return rows.map(m=>`<div class="item"><div class="grow word"><b>${esc(m.name)}</b> · ${esc(({pending:'À valider',active:m.role,declined:'Refusé',suspended:'Suspendu'})[m.status])}<p class="small">${esc(m.email)}</p>${asksTreasury(m)||m.status==='pending'&&m.requested==='Trésorier'?badge('Trésorerie · Intérêt à confirmer','golden','KeyRound'):''}</div>${m.owner||m.id===activeUser?badge(m.owner?'Propriétaire':'Moi','stone'):button('member:'+m.id,'Gérer','soft','','Gérer '+m.name)}</div>`).join('')
+}
+function bankGuard(t){
+ return isTreasuryItem(t)&&!finance()
+}
+function liveFollowups(a,id){
+ if(!state||busy)return false
+ if(a==='chooseJobs'||(a==='subscribe'&&id==='p6')){chooseJobs();return true}
+ if((a==='claim'&&bankGuard(state.tasks.find(t=>t.id===id)))||(a==='help'&&bankGuard(event(id))&&!me().helps.includes(id))){chooseJobs();return true}
+ return false
+}
+function assignmentSafe(v,id){
+ const e=event(v.event),w=person(v.who)
+ if(isTreasuryItem(e||state.tasks.find(t=>t.id===id))&&w&&!treasuryRole(w)){
+  notice('Pour la trésorerie, choisis une personne déjà validée ou laisse le poste vacant.',true)
+  return false
+ }
+ return true
+}
+function handleJobForm(a,v,id){
+ if(a==='todo'&&!assignmentSafe(v,id))return false
+ if(a==='register'&&v.requested==='Trésorier'&&!v.groups.includes('p6'))v.groups.push('p6')
+ return true
+}
+
+
 function liveAction(a,id){
+ if(liveFollowups(a,id))return true
+ if(a==='locked'&&state){show('Mode campagne','<b>En maintenance</b><p>Le mode campagne ouvrira pendant la semaine de campagne. Tu peux déjà consulter la frise.</p>'+button('nav:1','Voir la frise','primary','CalendarDays'));return true}
  if(a==='close'){close();return true}
  if(a==='hide'){toast.replaceChildren();return true}
  if(a==='login'){login();return true}
@@ -1495,7 +1621,10 @@ function liveAction(a,id){
 modal.addEventListener('close',()=>{if(changedRemote&&!modal.open&&!busy){changedRemote=false;sync(true)}})
 window.addEventListener('focus',()=>{sync(true);if($('#ledgerView'))openLedger(true)})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(true)})
-setInterval(()=>{if(!document.hidden&&!busy){sync();if($('#ledgerView'))openLedger(true)}},30000)
+window.addEventListener('online',()=>{if(!document.hidden)sync(true)})
+window.addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden)sync(true)})
+setInterval(()=>sync(),12000+Math.floor(Math.random()*1000))
+setInterval(()=>{if(!document.hidden&&!busy&&$('#ledgerView'))openLedger(true)},30000)
 
 
 
