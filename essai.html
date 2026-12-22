@@ -2314,7 +2314,7 @@ window.addEventListener('storage',e=>{
 })
 function runSample(){
  recover()
- document.body.insertAdjacentHTML('afterbegin','<div class="preview-strip"><b>Essai fictif · local</b><label><select aria-label="Profil de démonstration" id="demoRole">'+localDb.s.people.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(p.role)+'</option>').join('')+'</select></label>' + (location.protocol==='file:'?'':'<a href="./essai.html" download="STARLIST-Essai.html">Télécharger</a>')+button('tourStart','Visite','link','Sparkles')+button('restartDemo','Réinitialiser','link','RotateCcw')+'</div>')
+ document.body.insertAdjacentHTML('afterbegin','<div class="preview-strip"><b>Essai fictif · local</b><label><select aria-label="Profil de démonstration" id="demoRole">'+localDb.s.people.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(p.role)+'</option>').join('')+'</select></label>' + (location.protocol==='file:'?'':'<a href="./STARLIST-Essai.zip" download="STARLIST-Essai.zip">Télécharger (.zip)</a>')+button('tourStart','Visite','link','Sparkles')+button('restartDemo','Réinitialiser','link','RotateCcw')+'</div>')
  document.querySelector('#demoRole').addEventListener('change',ev=>switchDemo(ev.target.value))
  switchDemo('vp')
  if(!localDb.guided?.vp)tourAt(0)
