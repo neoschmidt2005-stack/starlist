@@ -268,7 +268,60 @@ button:disabled{opacity:.6;cursor:default}
 @media(max-width:735px){.ledgerControl{grid-template-columns:minmax(0,1fr)}.ledgerControl section{padding:12px}.auditList,.moneyLog{max-height:30dvh}}
 
 
-</style></head>
+
+.dayBlock{margin:22px 0;display:grid;gap:12px}
+.dayCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.todayCard{display:flex;align-items:center;text-align:left;gap:12px;min-width:0;background:var(--surface);border:1px solid var(--rule);border-radius:18px;padding:15px;transition:border-color .15s,background .15s}
+.todayCard:hover{border-color:var(--brand);background:var(--pale)}
+.todayCard small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35;font-weight:450}
+.todayCard b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:1rem;line-height:1.3;margin:4px 0}
+.todayCard>.i{width:16px;color:var(--muted);flex-shrink:0}
+.dhead>.row:first-child{min-width:0}
+.dhead>.row:last-child{flex-shrink:0;gap:4px}
+.dhead .round,.need button{min-height:40px}
+.inboxCount{position:absolute;top:-3px;right:-4px;min-width:19px;border-radius:20px;padding:3px 4px;line-height:1.1;background:var(--brand);color:var(--surface);font-size:11px;font-weight:700}
+.tools button:has(.inboxCount){position:relative}
+.tools button:has(.inboxCount):after{display:none}
+.dotNew{height:8px;width:8px;flex-shrink:0;border-radius:100%;background:var(--brand)}
+.alertsFeed,.moneyEvents,.auditList{display:grid;gap:8px;min-width:0}
+.auditLine,.ordersBox summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.auditLine{padding:10px 0;border-bottom:1px solid var(--rule);font-size:.92rem}
+.auditLine small{display:block;color:var(--muted)}
+.ordersBox{background:var(--bg);border-radius:14px;padding:12px 16px}
+.ordersBox summary{cursor:pointer;color:var(--brand);font-weight:620;min-height:34px}
+.ordersBox summary:before{content:'+';font-size:1.25rem}
+.ordersBox[open] summary:before{content:'−'}
+.ordersBox summary small{color:var(--muted);margin-left:auto;font-weight:450}
+.ordersBox .spread{padding:6px 0}
+.dcontent .qto{line-height:1.45;overflow-wrap:anywhere}
+.shareRow input{width:100%;min-width:0}
+@media(max-width:1000px){.todayCard{gap:7px;padding:13px}.todayCard>.i{display:none}.todayCard .tile{width:32px;height:32px}}
+@media(max-width:730px){.dayCards{grid-template-columns:1fr;gap:7px}.todayCard{padding:12px;gap:12px}.todayCard>.i{display:block}.dayBlock>.spread{gap:4px}.dayBlock>.spread>.group{gap:4px}.dayBlock>.spread button{font-size:.82rem;padding:8px}.dhead{gap:4px}.dhead .row{gap:5px}.dhead h2{font-size:1.08rem}}
+
+.footHelp{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.tourTip{position:fixed;z-index:11;background:var(--surface);width:min(336px,calc(100vw - 20px));max-height:calc(100dvh - 16px);border:1px solid var(--rule);border-radius:20px;box-shadow:0 12px 42px #24111d38;padding:12px 19px 17px;border-top:4px solid var(--tour)}
+.tourTip:before{content:'';position:absolute;top:-16px;left:var(--pin);border-style:solid;border-width:0 10px 14px;border-color:transparent transparent var(--tour)}
+.tourTip.above{border-top:1px solid var(--rule);border-bottom:4px solid var(--tour)}
+.tourTip.above:before{top:auto;bottom:-16px;transform:rotate(180deg)}
+.tourTip h2{font-size:1.21rem;line-height:1.25;letter-spacing:-.03em}
+.tourTip p{margin:7px 0 15px;font-size:.96rem;line-height:1.45;color:var(--muted)}
+.tourTip .seq{color:var(--muted);font-size:.82rem}
+.tourTip .primary{background:var(--tour);color:white;min-height:43px}
+.tourTip button:focus-visible{outline-offset:3px}
+.bar button.lit,.quick button.lit{outline:3px solid var(--tour);outline-offset:-3px;border-radius:12px;background:var(--surface);color:var(--brand)}
+.bar button.lit:after{display:none}
+.prep{border-top:1px solid var(--rule);padding-top:12px;display:grid;gap:8px;min-width:0}
+.prep .need{background:var(--bg);border-radius:15px;padding:13px 15px;display:grid;gap:8px;min-width:0}
+.need .spread b{flex:1}
+.need .group{gap:6px}
+.need button{font-size:.87rem}
+.kitrow{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--rule);padding:10px 0;min-width:0}
+.kitrow small,.mission small{display:block;color:var(--muted);margin-top:3px}
+.kitrow .link{max-width:95px;line-height:1.2}
+.mission{display:block;text-align:left;width:100%;padding:12px 15px;background:var(--bg);border-radius:14px}
+.mission:hover{background:var(--pale)}
+.slotLine{color:var(--brand);font-weight:600;font-size:.84rem}
+.stack .slotLine{padding:4px 0}</style></head>
 <body><header><div class="frame bar row" id="bar"></div></header>
 <main class="frame" id="main"></main>
 <footer class="frame spread"><span class="group"><i data-i="ShieldCheck"></i>Espace privé</span><button class="link" data-a="history">Historique</button></footer>
@@ -367,7 +420,7 @@ const subscriptions=gid=>state.people.filter(p=>p.groups.includes(gid)&&p.id!==m
 function defaultGroup(e){return domainByName(e?.pole||'')?.id||state.groups.find(g=>g.events.includes(e?.id))?.id||state.groups[0].id}
 const groupNames=p=>jobIds(p).map(id=>group(id)?.name).filter(Boolean).join(' · ')
 const context=q=>[...new Set([group(q.group)?.name,subject(q.subject)?.name,event(q.event)?.title].filter(Boolean))].join(' · ')
-const interested=q=>q.followers.includes(me().id)||(!q.muted?.includes(me().id)&&(me().groups.includes(q.group)||q.author===me().id))
+const interested=q=>q.followers.includes(me().id)||(!q.muted?.includes(me().id)&&(q.destinations?.includes(me().id)||me().groups.includes(q.group)||q.author===me().id))
 const mineAlerts=()=>state.alerts.filter(a=>a.to===me().id)
 const unread=()=>mineAlerts().filter(a=>!a.read)
 
@@ -384,17 +437,10 @@ function popAlert(a){
  toast.innerHTML=icon('Bell')+button('q:'+q.id,`<b>${esc(a.kind)} · ${esc(group(q.group)?.name)}</b><span>${esc(q.title)}</span>`,'noticeToast','',a.kind+' · '+q.title)+round('hide','X','Masquer')
  timer=setTimeout(()=>toast.replaceChildren(),8000)
 }
-function alertsPanel(){
- const rows=mineAlerts()
- show('Notifications',`${reviewQueue()}${controlePermis()&&moneyEvents().length?button('controlBudget',tile('Wallet','stone')+'<span class="grow word"><b>Trésorerie</b><small>Dernière saisie sur le site · '+esc(moneyEvents()[0].slice(0,10).split('-').reverse().join('/'))+'</small></span>','notificationLine'):''}<div class="spread"><b>${esc(me().name)} · ${plural(unread().length,'non lue','non lues')}</b>${rows.length?button('readAll','Tout marquer comme lu','link'):''}</div>
- ${rows.map(a=>{if(a.action)return button(a.action,tile('Bell')+'<b class="grow word">'+esc(a.kind)+'</b>','notificationLine '+(!a.read?'unread':''));let q=question(a.question);if(!q)return '';return button('q:'+q.id,`${tile(group(q.group)?.ic||'FolderOpen',group(q.group)?.col||'stone')}<span class="grow word"><b>${esc(a.kind)} · ${esc(group(q.group)?.name||'Domaine archivé')}</b><br>${esc(q.title)}</span>`,'notificationLine '+(!a.read?'unread':''))}).join('')||'<p class="box">Aucune notification pour ce profil. Les questions de tes domaines apparaîtront ici.</p>'}
- <div class="row wrap">${button('rights','Autorisations','soft','KeyRound')+button('follow','Questions à suivre','soft','MessagesSquare')+button('chooseJobs','Mes jobs','soft','ListChecks')}</div>
- <small>Les nouvelles questions de tes domaines arrivent ici.</small>`)
- modal.dataset.panel='alerts'
-}
+function alertsPanel(){inbox()}
 function profile(){
  const p=me()
- show('Mon profil','<div class="spread">'+button('notifications','Alertes sur cet appareil','soft','Bell')+button('signout','Déconnexion','link')+'</div>'+
+ show('Mon profil','<div class="spread">'+button('myAccess','Mes droits','soft','KeyRound')+button('tourStart','Visite guidée','link','Sparkles')+button('notificationPrefs','Mes alertes','link','Bell')+button('signout','Déconnexion','link')+'</div>'+
 
 
 
@@ -505,10 +551,503 @@ function flash(message,undo=false){
 
 
 
-function close(){if(modal.open)modal.close();modal.innerHTML=''}
+const isDemo=false
+function recipientsFor(s,author,groupId,eventId,topicId,direct,issue){
+ const candidates=s.people.filter(p=>p.status==='active'&&p.id!==author)
+ const event=s.events.find(e=>e.id===eventId)
+ const topic=s.topics.find(t=>t.id===topicId&&t.group===groupId)
+ const selected=candidates.filter(p=>p.id===direct||groupId!=='p6'&&(p.groups.includes(groupId)||p.leads.includes(groupId))||
+  groupId==='p6'&&['Trésorier','Présidente','VP'].includes(p.role)||
+  !!topic&&(topic.author===p.id||topic.owner===p.name)||
+  !!event&&(p.helps.includes(event.id)||event.author===p.id||(event.shifts||[]).some(z=>z.team.includes(p.id))||
+  (event.gear||[]).some(k=>k.who===p.id)||s.tasks.some(t=>t.event===event.id&&t.who===p.id&&!t.done)))
+ if(!selected.length&&issue)return candidates.filter(p=>['VP','Présidente'].includes(p.role))
+ return selected
+}
+function asCents(x){return typeof x==='number'&&Number.isFinite(x)?Math.round(100*x):null}
+function pendingOrder(x){return ['Commandé','Reçu'].includes(x.status)&&!x.paid}
+function compareSlots(d,a,b,other,x,y){
+ if(!a||!b||!x||!y)return false
+ const abs=(date,t)=>Date.parse(date+'T'+t+':00Z')/60000
+ const begin=abs(d,a),end=abs(d,b)+(a>=b?1440:0),s=abs(other,x),e=abs(other,y)+(x>=y?1440:0)
+ return s<end&&begin<e
+}
+function slotDay(e,z){
+ if(!z.start||!e.start||!e.end||e.start<=e.end||z.start>=e.start)return e.date
+ return new Date(Date.parse(e.date+'T00:00:00Z')+86400000).toISOString().slice(0,10)
+}
+function memberBusy(s,m,date,begin,end,skip=''){
+ return s.events.some(e=>(m.helps.includes(e.id)&&compareSlots(date,begin,end,e.date,e.start,e.end))||
+   (e.shifts||[]).some(z=>z.id!==skip&&z.team.includes(m.id)&&compareSlots(date,begin,end,slotDay(e,z),z.start||e.start,z.end||e.end)))
+}
+function rememberChange(s,who,label,before,after,at){
+ const history=s.moneyHistory||[]
+ history.unshift({by:who.name,label,from:before??'',to:after??'',at})
+ s.moneyHistory=history.slice(0,120)
+}
+
+
+let trail=[],screenKey='',inboxMode='all',decisionGroup='',isReturning=false
+const enhanced=()=>state?.suite===3
+const taskById=id=>state.tasks.find(t=>t.id===id)
+const routeKeys=new Set('domain subject event q taskedit tasks ask taskQ taskIssue askgroup asksubject issue issueDomain issueEvent newtask areaTask alerts notificationPrefs followup jobs decisions attention dayview available newFree shifts transfer spot people profile chooseJobs myAccess rights access topic meetings meeting meetingedit pointedit pointnew post edit editgroup new editsubject addsubject qedit custom context member members trash history search recipe budget controlBudget locked kitForm shiftForm shiftCall toolitem newtool removeNeed postedit latest drop remove day goto questionNew offline'.split(' '))
+function snapshot(){
+ if(!modal.open||!screenKey)return null
+ const fields=[...modal.querySelectorAll('input[name],textarea[name],select[name]')].filter(e=>e.type!=='hidden').map(el=>[el.name,el.value,el.checked,el.type])
+ return {key:screenKey,scroll:modal.scrollTop,fields,rev:modal.querySelector('[data-form]')?.dataset.revision}
+}
+function validScreen(key){
+ const [a,id]=key.split(':'),read={domain:group,event,subject,q:question,meeting,post,taskedit:taskById}
+ if(['attention','members','member','controlBudget'].includes(a)&&!bureau())return false
+ return !Object.prototype.hasOwnProperty.call(read,a)||!!read[a](id)
+}
+function restoreScreen(entry){
+ if(!entry||!validScreen(entry.key))return goUp()
+ screenKey=entry.key;isReturning=true
+ try{
+  runAction(entry.key)
+  for(const [name,value,checked,type] of entry.fields||[]){
+   const el=[...modal.querySelectorAll('[name]')].find(x=>x.name===name&&(type!=='checkbox'||x.value===value))
+   if(!el)continue
+   if(type==='checkbox')el.checked=checked
+   else if(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===value))el.value=value
+   if(name==='search')search(value)
+   if(name==='group'&&$('#subjects'))$('#subjects').innerHTML=select('subject','Sujet',subOptions(value),'')
+  }
+  if($('#audience'))updateRecipients()
+  const form=modal.querySelector('[data-form]')
+  if(form&&entry.rev)form.dataset.revision=entry.rev
+  modal.scrollTop=entry.scroll||0
+ }catch{goUp()}finally{isReturning=false}
+}
+function goUp(){
+ if(!trail.length){close();return}
+ restoreScreen(trail.pop())
+}
+function act(action){
+ const [a,id]=action.split(':')
+ if(a==='up')return goUp()
+ if(state&&!busy&&routeKeys.has(a)&&!isReturning){
+  if(!validScreen(action))return notice('Cette fiche n’est plus disponible.')
+  if(!modal.open){trail=[];screenKey=''}
+  if(a==='alerts')inboxMode='all'
+  if(a==='decisions')decisionGroup=''
+  const prev=snapshot()
+  if(prev&&prev.key!==action)trail=[...trail.slice(-15),prev]
+  screenKey=action
+ }
+ return runAction(action)
+}
+function resumeAction(cmd,next,prev,stack){
+ if(!prev)return false
+ const a=prev.key.split(':')[0]
+ trail=stack
+ if(['kitDelete','shiftDrop'].includes(cmd)){if(trail.length)trail.pop();goUp();return true}
+ if(['todo','kitSave','shiftSave','offerShift','remove','point','qedit'].includes(cmd)){
+  if(cmd==='remove'){const removed=prev.key.split(':')[1];while(trail.length&&trail.at(-1).key.split(':')[1]===removed)trail.pop()}
+  if(trail.length)goUp()
+  else if(['kitSave','shiftSave','offerShift','point','qedit'].includes(cmd)&&next)act(next)
+  return true
+ }
+ if(['check','claim','subscribe','help','shiftJoin','kitReady','kitMine','shiftCall','takeShift','declineShift','cancelOffer','unfree','watch','answer','resolve','act','reopen','join','vote','read'].includes(cmd)){
+  if(cmd==='shiftCall'&&a==='shiftCall'){goUp();return true}
+  restoreScreen({...prev,fields:[],rev:null});return true
+ }
+ if(cmd==='ask'&&next){screenKey=next;runAction(next);return true}
+ if(next&&['edit','hours','group','subject','detach','minutes','post'].includes(cmd)&&shareable(next)){
+  if(trail.at(-1)?.key===next)goUp()
+  else{screenKey=next;runAction(next)}
+  return true
+ }
+ if(cmd==='free'&&next){if(trail.at(-1)?.key.startsWith('available'))trail.pop();screenKey=next;runAction(next);return true}
+ return false
+}
+function shareable(route){
+ if(!state||!route||!/^(domain|event|subject|q|post|meeting|taskedit):[a-zA-Z0-9_-]{1,79}$/.test(route))return false
+ return validScreen(route)&&(!route.startsWith('meeting:')||!meeting(route.split(':')[1])?.secret)
+}
+function makeLink(key){
+ return (location.protocol==='file:'?'https://neoschmidt2005-stack.github.io/starlist/essai.html':location.origin+location.pathname)+'#fiche='+encodeURIComponent(key)
+}
+function followLink(){
+ let route=''
+ try{if(location.hash.startsWith('#fiche=')){
+  route=decodeURIComponent(location.hash.slice(7))
+  if(!isDemo)remember('fiche',route)
+  history.replaceState(null,'',location.pathname+location.search)
+ }else if(!isDemo)route=recall('fiche')}catch{}
+ if(!state||!route)return
+ if(tip)finishTour()
+ if(!isDemo)remember('fiche','')
+ if(!shareable(route))return notice('Cette fiche est introuvable ou son accès est restreint.')
+ close();act(route)
+}
+window.addEventListener('hashchange',followLink)
+async function shareLink(){
+ if(!shareable(screenKey))return
+ const url=makeLink(screenKey)
+ if(navigator.share){try{await navigator.share({title:'STARLIST',text:'Fiche STARLIST',url});return}catch(err){if(err.name==='AbortError')return}}
+ let el=modal.querySelector('.shareRow')
+ if(el){el.remove();return}
+ el=document.createElement('div');el.className='box stack shareRow'
+ el.innerHTML=`<small>Seuls les membres autorisés peuvent ouvrir la fiche de la liste.${isDemo?' Dans l’essai, les saisies restent sur cet appareil.':''}</small><input readonly aria-label="Lien de la fiche" value="${esc(url)}"><div class="row wrap">${button('copyLink','Copier','soft','ClipboardList')}<a class="sheetlink" href="https://wa.me/?text=${encodeURIComponent('Fiche STARLIST '+url)}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>`
+ modal.querySelector('.dcontent').prepend(el);modal.scrollTop=0
+}
+async function copyLink(){
+ const el=modal.querySelector('.shareRow input');if(!el)return
+ try{await navigator.clipboard.writeText(el.value);notice('Lien copié')}catch{el.focus();el.select();notice('Lien sélectionné. Choisis Copier.')}
+}
+function taskEditor(id='',eid='',area=''){
+ const t=taskById(id)
+ const actions=t?'<div class="group wrap">'+button('taskQ:'+id,'Poser une question','link','MessageCirclePlus')+button('taskIssue:'+id,'Signaler un problème','link','Megaphone')+'</div>':''
+ if(t&&!rights(id))return show('Tâche',`<h3 class="word">${esc(t.title)}</h3><div>${esc(taskPlace(t))}</div><p>${esc(person(t.who)?.name||'À répartir')}${t.date?' · '+short(t.date):''}</p>${!t.who&&!t.done&&!bankGuard(t)?button('claim:'+id,'Je m’en occupe','primary','HandHeart'):''}${button('access:'+id,'Demander à modifier','soft','KeyRound')}`+actions)
+ const gid=area||domainByName(t?.pole||event(eid)?.pole||'')?.id||''
+ const where=enhanced()?select('area','Pôle', [['','Toute la liste'],...state.groups.map(g=>[g.id,g.name])],gid):''
+ const info=enhanced()?'<small>Une tâche sans événement apparaît dans le pôle. Avec un événement, elle reste sur sa fiche. Deux tâches de même nom évoluent séparément.</small>':''
+ show(t?'Modifier la tâche':'Nouvelle tâche',form('todo:'+id,input('title','Tâche',t?.title||'','text','required maxlength="140"')+where+select('event','Événement',eventOptions(),t?.event||eid)+info+input('date','Échéance (facultatif)',t?.date||'','date','')+select('who','Qui s’en occupe ?',[['','Renfort à trouver'],...state.people.map(p=>[p.id,p.name])],t?t.who:me().id),t?'Enregistrer':'Enregistrer la tâche')+actions+(t?button('drop:'+id,'Supprimer la tâche','link','Trash2'):''))
+}
+function taskPlace(t){
+ if(t.scope==='detached')return 'Événement supprimé · '+t.pole
+ return t.event&&event(t.event)?'Événement · '+event(t.event).title:'Pôle · '+t.pole
+}
+
+
+const problemOf=q=>!!q&&(q.problem||/^\[Problème\]/i.test(q.title))
+function qRecipients(gid,eid='',sid='',direct='',problem=false){
+ const people=enhanced()?recipientsFor(state,me().id,gid,eid||subject(sid)?.event,sid,direct,problem):subscriptions(gid)
+ const names=people.map(p=>esc(p.name))
+ const desc=names.length?'Prévenus · '+names.join(', '):(enhanced()?'Personne d’autre à prévenir. Choisis un autre pôle ou ajoute un destinataire.':'Aucun autre membre inscrit à ce pôle.')
+ return icon('Bell')+`<span>${desc}<br>Visible par toute la liste dans Questions.</span>`
+}
+function updateRecipients(){
+ const read=name=>modal.querySelector('[name="'+name+'"]')?.value||''
+ const target=$('#audience')
+ if(target)target.innerHTML=qRecipients(read('group'),read('event'),read('subject'),read('direct'),modal.querySelector('[name=problem]')?.checked)
+}
+function alertRelevant(a){
+ const q=question(a.question)
+ if(q)return !q.muted?.includes(activeUser)&&!q.solved&&(q.direct===activeUser||problemOf(q)||(!q.answers.length&&interested(q)))
+ return !a.read&&/Inscription|rôle|demande|tâche|problème|remplacement|renfort|planning modifié/i.test(a.kind)
+}
+function alertItem(a){
+ const q=question(a.question)
+ if(!q&&!a.action)return ''
+ const content=q?esc(a.kind)+' · '+esc(group(q.group)?.name||'Domaine archivé'):esc(a.kind)
+ const jump=q?'q:'+q.id:a.action
+ return button(jump,tile(q?group(q.group)?.ic||'Bell':'Bell',q?group(q.group)?.col||'stone':'stone')+'<span class="grow word"><b>'+content+'</b>'+(q?'<br>'+esc(q.title):'')+'</span>'+(!a.read?'<span class="dotNew" aria-label="Non lue"></span>':''),'notificationLine '+(!a.read?'unread':''),'',q? a.kind+' · '+q.title:a.kind).replace('<button ','<button data-alert="'+esc(a.id)+'" ')
+}
+function inbox(){
+ const unique=list=>{const seen=new Set();return list.filter(a=>{if(!a.question)return true;if(seen.has(a.question))return false;seen.add(a.question);return true})}
+ const all=unique(mineAlerts()),fresh=unique(unread()),urgent=all.filter(alertRelevant)
+ const items=(inboxMode==='new'?fresh:inboxMode==='action'?urgent:all)
+ const tabs=[['all','Toutes'],['new','Non lues · '+fresh.length],['action','À traiter · '+urgent.length]]
+ const financial=controlePermis()&&moneyEvents().length?button('controlBudget','Dernière saisie · '+moneyEvents()[0].slice(0,10).split('-').reverse().join('/'),'link','Wallet'):''
+ const rows=items
+ show('Notifications',`<div class="spread"><div class="group wrap">${tabs.map(([k,label])=>button('inbox:'+k,label,'chip '+(k===inboxMode?'active':''))).join('')}</div>${fresh.length?button('readAll','Tout marquer comme lu','link'):''}</div>
+ ${inboxMode!=='new'?reviewQueue():''}
+ <div class="alertsFeed">${rows.map(alertItem).join('')||'<p class="box small muted">Rien à afficher ici pour le moment.</p>'}</div>
+ <div class="row wrap">${button('follow','Questions à suivre','link','MessagesSquare')+button('rights','Autorisations','link','KeyRound')+button('chooseJobs','Mes jobs','soft','ListChecks')+button('notificationPrefs','Mes alertes','soft','Bell')+financial}</div>`)
+ modal.dataset.panel='alerts'
+}
+function notifPreferences(){
+ show('Mes alertes',`<p>Les questions et les problèmes de tes jobs apparaissent sous la cloche. Ouvre une alerte pour retrouver la discussion.</p>
+ ${button('chooseJobs','Choisir mes jobs','soft','ListChecks')}
+ <div class="box stack"><b>Sur cet appareil</b><small>Les alertes de l’appareil nécessitent ton autorisation. La page doit rester ouverte et active. Au retour, le site récupère les messages manqués.</small>
+ ${isDemo?'<small>Essai local, aucun envoi extérieur.</small>':button('notifications',recall('alerts')==='1'?'Désactiver les alertes sur cet appareil':'Autoriser les alertes sur cet appareil','soft','Bell')}</div>
+ ${button('profile','Régler la bannière du site','link','Settings')}`)
+}
+function smartActions(a,id){
+ if(!state||busy)return false
+ switch(a){
+ case 'taskQ':case 'taskIssue':{
+   const t=taskById(id);if(!t)return true
+   ask(t.event,t.title,domainByName(t.pole)?.id||'','','',a==='taskIssue')
+   const direct=modal.querySelector('[name=direct]')
+   if(direct&&t.who&&t.who!==activeUser&&person(t.who)){direct.value=t.who;updateRecipients()}
+   break}
+ case 'issue':ask('','','','','',true);break
+ case 'issueEvent':ask(id,'','','','',true);break
+ case 'issueDomain':ask('','',id,'','',true);break
+ case 'areaTask':taskEditor('','',id);break
+ case 'inbox':inboxMode=id;inbox();break
+ case 'notificationPrefs':notifPreferences();break
+ case 'shareLink':shareLink();break
+ case 'copyLink':copyLink();break
+ case 'attention':bureauPanel();break
+ case 'decisions':decisionPanel();break
+ case 'dayview':dailyPanel();break
+ case 'shifts':roster(id);break
+ case 'available':availability(id);break
+ case 'newFree':newFree(id);break
+ case 'unfree':mutate('unfree',id);break
+ case 'transfer':offerPanel(id);break
+ case 'cancelOffer':case 'takeShift':case 'declineShift':{
+   const [eid,row]=id.split('.');mutate(a,eid,{row});break}
+ case 'ordersPage':modeTools='deliveries';go(7);break
+ case 'offline':downloadPlanning();break
+ case 'newtask':taskEditor('',id);break
+ default:return false
+ }
+ return true
+}
+function openingActions(){
+ if(!state)return
+ const n=new Set(unread().map(a=>a.question||a.id)).size,el=bar.querySelector('[data-a="alerts"]')
+ if(el&&n){
+  el.innerHTML+='<span class="inboxCount">'+(n>99?'99+':n)+'</span>'
+  el.setAttribute('aria-label','Notifications · '+n+' non lues')
+ }
+}
+modal.addEventListener('change',ev=>{
+ const el=ev.target
+ if(el.closest('[data-form="ask"]')&&['group','subject','event','direct','problem'].includes(el.name))updateRecipients()
+ if(el.name==='decisionGroup'){decisionGroup=el.value;decisionPanel()}
+ if(el.name==='freeDay'&&el.value)availability(el.value)
+})
+function activateAlert(aid){
+ const a=mineAlerts().find(x=>x.id===aid)
+ if(!a||a.read||a.question||!a.action)return
+ mark(a.action)
+}
+
+
+function parisNow(){
+ const f=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date())
+ const parts=Object.fromEntries(f.map(x=>[x.type,x.value]))
+ return {date:parts.year+'-'+parts.month+'-'+parts.day,clock:parts.hour+':'+parts.minute}
+}
+function agendaEntries(person){
+ const result=[],{date,clock}=parisNow()
+ for(const e of state.events){
+  const put=(name,d,start,end,kind)=>{
+   const finish=start&&end&&end<start?add(d,1):d
+   if(finish<date||finish===date&&end&&end<=clock)return
+   result.push({e,name,d,start,end,kind,live:!!start&&!!end&&d+start<=date+clock&&date+clock<finish+end})
+  }
+  if(person.helps.includes(e.id))put(e.title,e.date,e.start,e.end,'Événement')
+  for(const z of e.shifts||[])if(z.team.includes(person.id))put(z.title,slotDay(e,z),z.start||e.start,z.end||e.end,e.title)
+  for(const k of e.gear||[])if(k.who===person.id&&!k.ready)put(k.title,e.date,e.start,e.end,'Matériel · '+e.title)
+ }
+ return result.sort((a,b)=>(a.d+(a.start||'24')).localeCompare(b.d+(b.start||'24')))
+}
+function entryText(x){return (x.live?'En cours':x.d===parisNow().date?'Aujourd’hui':short(x.d))+' · '+time(x)+' · '+(x.e.place||'Lieu à préciser')}
+function organizedTasks(){return mytasks().slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'))}
+function quickCard(action,ic,t,b,sub){
+ return button(action,tile(ic,'rose')+`<span class="grow word"><small>${esc(t)}</small><b>${esc(b)}</b><small>${esc(sub)}</small></span>${icon('ChevronRight')}`,'todayCard')
+}
+function todayBlock(){
+ const next=agendaEntries(me())[0],task=organizedTasks()[0],messages=unread().filter((a,i,all)=>!a.question||all.findIndex(b=>b.question===a.question)===i),urgent=messages.filter(alertRelevant),q=urgent[0]||messages[0]
+ const card1=next?quickCard('event:'+next.e.id,'CalendarDays',next.live?'En cours':'Mon prochain créneau',next.name,entryText(next)):quickCard('dayview','CalendarDays','Mon planning','Aucun créneau confirmé','Parcourir les missions')
+ const card2=task?quickCard('taskedit:'+task.id,'ListChecks','Ma prochaine tâche',task.title,taskPlace(task)+(task.date?' · '+short(task.date):'')):quickCard('tasks','ListChecks','Mes tâches','Tout est à jour','Voir les tâches disponibles')
+ const card3=quickCard('alerts','Bell','Notifications',q?question(q.question)?.title||q.kind:'Aucune nouvelle alerte',q?plural(messages.length,'non lue','non lues')+' · '+urgent.length+' à traiter':'Gérer mes alertes')
+ return `<section class="dayBlock"><div class="spread"><h2>Ma journée</h2><div class="group wrap">${button('dayview','Mon planning','link','CalendarDays')}${bureau()?button('attention','Vue bureau','soft','ShieldCheck'):''}</div></div><div class="dayCards">${(me().noTime?'':card1)+(me().noTasks?'':card2)+card3}</div></section>`
+}
+function dailyPanel(){
+ const entries=agendaEntries(me()),d=parisNow().date
+ const pack=(t,list)=>list.length?'<h3>'+t+'</h3>'+list.map(x=>button('event:'+x.e.id,'<b class="word">'+esc(x.name)+'</b><small>'+esc(entryText(x))+'</small><small>'+esc(x.kind)+'</small>','mission')).join(''):''
+ const todo=organizedTasks()
+ show('Mon planning',`<div class="spread"><b>${long(d)}</b>${button('offline','Garder hors ligne','soft','ArrowUpRight')}</div>
+ ${entries.length?pack('Aujourd’hui',entries.filter(x=>x.live||x.d===d))+pack('À venir',entries.filter(x=>!x.live&&x.d!==d)):'<div class="box">Aucun créneau pris pour le moment.</div>'}
+ <div class="group wrap">${button('shifts','Voir les effectifs','soft','Users')+button('available','Mes disponibilités','soft','CalendarDays')}</div>
+ <section><h3>Mes tâches</h3>${tasklist(todo)}</section>
+ <section><h3>Changements et messages non lus</h3>${unread().slice(0,4).map(alertItem).join('')||'<small>Tu es à jour.</small>'}</section>${button('alerts','Toutes mes notifications','link','Bell')}`)
+}
+function downloadPlanning(){
+ const stamp=new Date().toLocaleString('fr-FR',{timeZone:'Europe/Paris'})
+ const entries=agendaEntries(me())
+ const lines=['STARLIST · MON PLANNING','Copie du '+stamp+' · heure de Paris','Vérifie les changements sur le site avant de partir.','','CRÉNEAUX CONFIRMÉS',...entries.map(x=>long(x.d)+' · '+time(x)+'\\n'+x.name+' · '+x.kind+'\\n'+x.e.place+'\\n'),'', 'MES TÂCHES',...organizedTasks().map(t=>'□ '+t.title+' · '+taskPlace(t)+(t.date?' · '+long(t.date):''))]
+ const file=new Blob(['\ufeff'+lines.join('\r\n').replace(/\\n/g,'\r\n')],{type:'text/plain;charset=utf-8'})
+ const link=document.createElement('a');link.download='STARLIST-planning-'+parisNow().date+'.txt';link.href=URL.createObjectURL(file)
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ notice('Copie personnelle datée. Les changements ultérieurs restent sur le site.')
+}
+function decisionPanel(){
+ const all=readable().flatMap(m=>m.points.filter(x=>x.status==='Acté').map(x=>({g:x.group||m.group,label:x.text,src:m.title+' · '+short(m.date)+(m.secret?' · Bureau':'')+(x.owner?' · '+x.owner:''),target:'meeting:'+m.id})))
+ for(const q of state.qs.filter(q=>q.decision&&q.answers.length))all.push({g:q.group,label:q.answers.at(-1),src:q.title,target:'q:'+q.id})
+ const filtered=all.filter(x=>!decisionGroup||x.g===decisionGroup)
+ show('Décisions',`${select('decisionGroup','Filtrer par pôle',[['','Tous les pôles'],...state.groups.map(g=>[g.id,g.name])],decisionGroup)}<small>${plural(filtered.length,'décision')} · Réunions et réponses actées</small>
+ ${filtered.map(x=>button(x.target,`<b class="word">${esc(x.label)}</b><small>${esc([group(x.g)?.name,x.src].filter(Boolean).join(' · '))}</small>`,'mission')).join('')||'<div class="box">Aucune décision enregistrée pour cette sélection.</div>'}`)
+}
+function openPositions(){
+ return state.events.flatMap(e=>(e.shifts||[]).filter(z=>z.team.length<z.total&&slotDay(e,z)>=parisNow().date).map(z=>({e,z})))
+}
+function bureauPanel(){
+ if(!bureau())return
+ const incidents=state.qs.filter(q=>!q.solved&&problemOf(q)),missing=state.tasks.filter(t=>!t.done&&!t.who),open=openPositions()
+ const requests=state.requests.filter(x=>x.status==='wait').length
+ const entries=state.membership.filter(m=>m.status==='pending').length+candidateList().length
+ const needs=readable().flatMap(m=>m.points.filter(p=>p.status==='Renfort'&&!p.volunteers.length).map(p=>button('meeting:'+m.id,esc(p.text),'mission word')))
+ show('Vue bureau',`<div class="group wrap">${button('members','Inscriptions · '+entries,'soft','Users')+button('rights','Autorisations · '+requests,'soft','KeyRound')+button('controlBudget','Contrôle des comptes','soft','Wallet')}</div>
+ <section><h3>Problèmes ouverts · ${incidents.length}</h3>${qlist(incidents)}</section>
+ <section class="stack"><div class="spread"><h3>Renforts · ${open.length+needs.length}</h3>${button('shifts','Effectifs','link','Users')}</div>
+ ${needs.join('')+open.map(({e,z})=>button('event:'+e.id,esc(z.title)+' · '+plural(z.total-z.team.length,'place')+' · '+short(slotDay(e,z)),'mission')).join('')||'<small>Aucun besoin indiqué.</small>'}</section>
+ <section><h3>Sans responsable · ${missing.length}</h3>${tasklist(missing)}</section>
+ <section><h3>Questions sans réponse</h3>${qlist(state.qs.filter(q=>!q.solved&&!problemOf(q)&&!q.answers.length))}</section>`)
+}
+function orderBalance(){
+ if(!enhanced()||!ledger)return ''
+ const orders=state.deliveries.filter(pendingOrder)
+ const noCost=orders.filter(x=>asCents(x.cost)==null).length
+ const held=orders.reduce((sum,x)=>sum+(asCents(x.cost)||0),0)
+ const valid=asCents(ledger.net)!=null&&!noCost
+ return `<details class="ordersBox"><summary>${valid?'Après commandes · '+euros((asCents(ledger.net)-held)/100):'Après commandes · À confirmer'}<small>${euros(held/100)} engagés${noCost?' · '+noCost+' sans montant':''}</small></summary><p class="small muted">Solde confirmé moins les commandes non débitées. Vérifie que le solde de départ tient déjà compte des paiements débités.</p>
+ ${orders.map(x=>'<div class="spread small"><span class="word">'+esc(x.title)+'</span><b>'+(asCents(x.cost)==null?'À chiffrer':euros(x.cost))+'</b></div>').join('')||'<small>Aucune commande engagée non débitée renseignée.</small>'}${button('ordersPage','Ouvrir les commandes','link','ArrowUpRight')}</details>`
+}
+function historyDetails(){
+ const rows=ledger?.history||state?.moneyHistory||[]
+ if(!rows.length)return ''
+ const money=v=>v===''?'Vide':euros(v)
+ return `<section class="moneyEvents"><h3>Historique détaillé</h3><div class="auditList">${rows.map(x=>`<div class="auditLine"><span class="grow word"><b>${esc(x.label)}</b><small>${esc(x.by)} · ${esc(x.at)}</small></span><b>${money(x.from)} → ${money(x.to)}</b></div>`).join('')}</div><small>Saisies sur STARLIST depuis la mise à jour. Les éditions directes dans Sheets ne sont pas incluses.</small></section>`
+}
+
+
+function roster(){
+ const sorted=state.events.slice().filter(e=>e.date>=add(parisNow().date,-1)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))
+ const desc=e=>{
+  const volunteers=state.people.filter(p=>p.helps.includes(e.id)).map(p=>p.name)
+  const slots=(e.shifts||[]).map(z=>`<div class="spread small"><b>${esc(z.title)} · ${z.team.length}/${z.total}</b><small>${esc(shiftTime(e,z))}${z.called&&places(z)>0?' · Renfort demandé':''}</small></div><small>${esc(names(z.team)||'Aucun volontaire')}</small>`)
+  return `<article class="box stack"><div class="spread"><b>${esc(e.title)}</b>${button('event:'+e.id,'Ouvrir','link','ChevronRight','Ouvrir '+e.title)}</div><small>${short(e.date)} · ${esc(time(e))} · ${esc(e.place)}</small>${volunteers.length?'<div class="small word">Équipe · '+esc(volunteers.join(', '))+'</div>':''}${slots.join('')||(!volunteers.length?'<small>Aucun engagement indiqué.</small>':'')}</article>`
+ }
+ show('Effectifs',`<div class="spread"><small>Seuls les engagements confirmés sont comptés.</small>${button('available','Disponibilités','soft','CalendarDays')}</div>${sorted.map(desc).join('')||'<small>Aucun événement à venir.</small>'}`)
+}
+function knownFree(p,d,start,end){
+ return !!start&&!!end&&start<end&&(p.available||[]).some(a=>a.date===d&&a.start<=start&&a.end>=end)&&!memberBusy(state,p,d,start,end)
+}
+function availability(day){
+ const now=parisNow().date,date=day||state.events.filter(e=>e.date>=now).map(e=>e.date).sort()[0]||now
+ screenKey='available:'+date
+ if(!enhanced())return show('Disponibilités','Les disponibilités partagées seront accessibles après la mise à jour du serveur. Tu peux déjà te proposer depuis chaque événement.')
+ const list=state.people.flatMap(p=>(p.available||[]).filter(a=>a.date===date).map(a=>({a,p}))).sort((a,b)=>a.a.start.localeCompare(b.a.start))
+ const future=(me().available||[]).filter(a=>a.date>=now&&a.date!==date).sort((a,b)=>a.date.localeCompare(b.date))
+ show('Disponibilités',`<div class="spread">${input('freeDay','Jour',date,'date','required')}${button('newFree:'+date,'Je suis disponible','primary','Plus')}</div>
+ <small>Disponibilités déclarées, visibles de toute la liste. Chacun confirme ensuite son créneau.</small>
+ <section>${list.map(({p,a})=>`<div class="item"><div class="grow word"><b>${esc(p.name)}</b> · ${time(a)}<small>${memberBusy(state,p,date,a.start,a.end)?'Engagement sur cette plage · ':''}${esc(groupNames(p))}</small></div>${p.id===activeUser?button('unfree:'+a.id,'Retirer','link','X'):''}</div>`).join('')||'<p class="box small">Aucune disponibilité déclarée ce jour.</p>'}</section>
+ ${future.length?'<h3>Mes autres disponibilités</h3><div class="group wrap">'+future.map(a=>button('available:'+a.date,short(a.date)+' · '+time(a),'chip')).join('')+'</div>':''}`)
+}
+function newFree(date){
+ show('Ajouter une disponibilité',form('free',input('date','Jour',date,'date','required min="'+parisNow().date+'"')+'<div class="half">'+input('start','Début','14:00','time')+input('end','Fin','16:00','time')+'</div><small>Pour une nuit, indique une plage par jour.</small>','Partager ma disponibilité'))
+}
+function offerPanel(key){
+ const [eid,row]=key.split('.'),e=event(eid),z=e?.shifts?.find(x=>x.id===row)
+ if(!z||!z.team.includes(activeUser))return
+ const d=slotDay(e,z),start=z.start||e.start,end=z.end||e.end
+ const others=state.people.filter(p=>!z.team.includes(p.id)&&(!(isTreasuryItem(e)||isTreasuryItem(z))||treasuryRole(p))&&!memberBusy(state,p,d,start,end,z.id))
+ const opts=others.map(p=>[p.id,p.name+(knownFree(p,d,start,end)?' · Disponible':'')])
+ show('Proposer un remplacement',opts.length?form('offerShift:'+eid,'<input type="hidden" name="row" value="'+esc(row)+'"><b class="word">'+esc(z.title)+' · '+short(d)+' · '+esc(time({start,end}))+'</b>'+select('to','Proposer à',[['','Choisir une personne'],...opts],'')+'<small>Tu gardes ta place jusqu’à son accord. Les personnes déjà engagées à cette heure sont écartées.</small>','Envoyer la proposition'):'Aucun autre membre disponible sur ce créneau.')
+}
+function offerActions(e,z){
+ const key=shiftKey(e,z),mine=z.team.includes(activeUser),o=z.offer
+ if(o?.from===activeUser)return '<p class="small">En attente de '+esc(person(o.to)?.name||'réponse')+'</p>'+button('cancelOffer:'+key,'Retirer la proposition','link')
+ if(o?.to===activeUser)return '<b class="small">'+esc(person(o.from)?.name)+' te propose sa place.</b><div class="group wrap">'+button('takeShift:'+key,'Accepter','primary','Check')+button('declineShift:'+key,'Refuser','soft')+'</div>'
+ const available=state.people.filter(m=>!z.team.includes(m.id)&&knownFree(m,slotDay(e,z),z.start||e.start,z.end||e.end)&&(!(isTreasuryItem(e)||isTreasuryItem(z))||treasuryRole(m)))
+ return (mine&&!o?button('transfer:'+key,'Me faire remplacer','link','Users'):'')+(places(z)&&available.length?'<small class="word">Disponibles · '+esc(available.map(m=>m.name).join(', '))+'</small>':'')
+}
+function crewActions(a,id=''){
+ if(!enhanced()||busy)return false
+ const [eid,row,cmd]=id.split('.')
+ switch(a){
+ case 'kitForm':case 'shiftForm':needForm(event(eid),row,a==='shiftForm');break
+ case 'removeNeed':show('Supprimer cet élément ?',button('confirmNeed:'+id,'Supprimer','primary','Trash2')+button('up','Annuler','soft'));break
+ case 'confirmNeed':if(['kitDelete','shiftDrop'].includes(cmd))mutate(cmd,eid,{row});break
+ case 'shiftJoin':case 'kitReady':case 'kitMine':mutate(a,eid,{row});break
+ case 'shiftCall':{
+  const z=event(eid).shifts.find(t=>t.id===row)
+  if(z.called){mutate(a,eid,{row});break}
+  const audience=state.people.filter(p=>p.id!==activeUser&&(p.groups.includes(z.group)||p.leads.includes(z.group))&&!z.team.includes(p.id)&&(z.group!=='p6'||treasuryRole(p)))
+  show('Besoin de renfort',`<p><b>${esc(z.title)}</b> · ${plural(places(z),'place')} à pourvoir</p><p>${esc(group(z.group)?.name||'Liste')} · ${short(shiftDate(event(eid),z))} · ${shiftTime(event(eid),z)}</p><p>${audience.length?'Alerte destinée à '+esc(audience.map(p=>p.name).join(', '))+'.':'Aucun autre profil ne suit ce domaine. Le besoin restera visible dans les effectifs.'}</p>${isDemo?'<small>Essai local, aucun envoi à la liste.</small>':''}${button('callNow:'+id,'Lancer l’appel','primary','Megaphone')}`);break}
+ case 'callNow':mutate('shiftCall',eid,{row});break
+ default:return false
+ }
+ return true
+}
+
+
+
+function historyItems(){
+ return state.changes||[]
+}
+function newPanel(){
+ const items=historyItems()
+ modal.dataset.until=String(state.version)
+ show('Nouveautés',`<p class="small">Changements depuis ta dernière lecture, hors de tes propres modifications.</p>
+ ${items.map(text=>'<div class="item word">'+esc(text)+'</div>').join('')||'<small>Aucune nouveauté.</small>'}
+ ${items.length?button('seenUpdates','Marquer ces changements comme lus','primary','Check'):''}${button('history','Historique complet','link','History')}`)
+}
+function accessInfo(){
+ const p=me()
+ show('Mes droits',`<div class="box stack"><b>${esc(p.name)} · ${esc(p.role)}</b><p>Trésorerie · ${finance()?'lecture et modification':p.role==='VP'?(ledger?.canEdit===false?'consultation et contrôle':'contrôle et modification des montants selon la version du serveur'):'lecture seule'}</p><small>${bureau()?'Tu peux gérer les comptes et les demandes de modification.':'Le bureau valide les demandes de modification.'}</small></div>
+ ${button('budget','Ouvrir la trésorerie','primary','Wallet')}${bureau()?button('members','Inscriptions et rôles','soft','Users'):''}
+ ${button('rights','Autorisations par sujet','soft','KeyRound')}`)
+}
+function guideKey(){return 'starlist-aide-3-'+activeUser}
+function startHelp(){
+ if(!state||modal.open||page!==0||tip)return
+ try{if(!localStorage.getItem(guideKey()))tourAt(0)}catch{}
+}
+function guideActions(a){
+ if(!state)return false
+ if(tip&&!['tourNext','tourPrev','tourDone'].includes(a))finishTour()
+ switch(a){
+ case 'tourStart':tourAt(0);break
+ case 'tourPrev':tourAt(tourPos-1);break
+ case 'tourNext':tourAt(tourPos+1);break
+ case 'tourDone':finishTour();break
+ case 'myAccess':accessInfo();break
+ case 'latest':newPanel();break
+ case 'seenUpdates':mutate('ack','',{until:modal.dataset.until});break
+ default:return false
+ }
+ return true
+}
+
+
+const tourStops=[
+ ['profile','Choisis tes domaines','Ouvre ton profil et coche les pôles qui t’intéressent. Tu recevras leurs questions.','#a42667'],
+ ['dayview','Retrouve tes missions','Tes créneaux, tes tâches et ton matériel sont réunis ici, avec les horaires et les lieux.','#7651bf'],
+ ['nav:1','Donne un coup de main','Dans la frise, ouvre un événement. Choisis un créneau ou prends en charge du matériel.','#107969'],
+ ['nav:4','Pose une question','Depuis un événement ou un sujet, la question arrive aux bonnes personnes et reste accessible ici.','#b05c11']
+]
+let tourPos=-1,tip=null,lit=null
+function finishTour(){
+ if(lit)lit.classList.remove('lit')
+ tip?.remove();tip=lit=null;tourPos=-1
+ try{localStorage.setItem(guideKey(),'1')}catch{}
+}
+function placeTip(){
+ if(!tip||!lit)return
+ const b=lit.getBoundingClientRect(),width=tip.offsetWidth,h=tip.offsetHeight
+ const left=Math.max(10,Math.min(innerWidth-width-10,b.left+b.width/2-width/2))
+ const above=b.bottom+22+h>innerHeight&&b.top>h+20
+ tip.classList.toggle('above',above);tip.style.left=left+'px'
+ tip.style.top=Math.max(8,Math.min(innerHeight-h-8,above?b.top-h-18:b.bottom+18))+'px'
+ tip.style.setProperty('--pin',Math.max(14,Math.min(width-25,b.left+b.width/2-left-9))+'px')
+}
+function tourAt(i){
+ if(tip)finishTour()
+ if(!state||i<0||i>=tourStops.length)return
+ if(modal.open)close()
+ if(page!==0)go(0)
+ const [target,title,body,color]=tourStops[i]
+ lit=document.querySelector('[data-a="'+target+'"]')
+ if(!lit)return
+ tourPos=i
+ lit.scrollIntoView({block:'center',inline:'center',behavior:'instant'})
+ lit.classList.add('lit');lit.style.setProperty('--tour',color)
+ tip=document.createElement('aside');tip.setAttribute('role','dialog');tip.setAttribute('aria-label','Visite guidée')
+ tip.className='tourTip';tip.style.setProperty('--tour',color)
+ tip.innerHTML=`<div class="spread"><b class="seq">${i+1} / 4 · Visite de 45 s</b>${button('tourDone','Passer','link')}</div><h2>${title}</h2><p>${body}</p><div class="spread"><span>${i?button('tourPrev','Retour','link','ChevronLeft'):''}</span>${button('tourNext',i===3?'Terminer':'Suivant','primary',i===3?'Check':'ChevronRight')}</div>`
+ document.body.append(tip);placeTip();tip.querySelector('[data-a="tourNext"]').focus({preventScroll:true})
+}
+window.addEventListener('resize',placeTip)
+window.addEventListener('scroll',placeTip,true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tip)finishTour()})
+document.addEventListener('pointerdown',e=>{if(tip&&!tip.contains(e.target))finishTour()},true)
+
+function close(){trail=[];screenKey='';if(modal.open)modal.close();modal.innerHTML=''}
 function show(title,html,back='',focus=''){
- modal.classList.remove('finance','maxi');toast.innerHTML='';modal.innerHTML=`<div class="line dhead"><div class="row">${back?round(back,'ChevronLeft','Retour'):''}<h2 id="modalTitle" class="word">${esc(title)}</h2></div>${round('close','X','Fermer')}</div><div class="dcontent stack">${html}</div>`
- delete modal.dataset.panel
+ if(state&&back!=='backLedger')back='up'
+ modal.classList.remove('finance','maxi');toast.innerHTML='';modal.innerHTML=`<div class="line dhead"><div class="row">${back?round(back,'ChevronLeft','Retour'):''}<h2 id="modalTitle" class="word">${esc(title)}</h2></div><div class="row">${shareable(screenKey)&&back!=='backLedger'?round('shareLink','ArrowUpRight','Partager'):''}${round('close','X','Fermer')}</div></div><div class="dcontent stack">${html}</div>`
+ delete modal.dataset.panel;delete modal.dataset.event;delete modal.dataset.thread
  const editor=modal.querySelector('[data-form]')
  if(editor&&state)editor.dataset.revision=String(state.version)
  if(!modal.open)modal.showModal();modal.scrollTop=0;if(focus)modal.querySelector(focus)?.focus()
@@ -518,14 +1057,16 @@ function render(){
  $('footer .group').innerHTML=icon('ShieldCheck')+'<span id="syncStatus">Espace privé</span>'
  document.documentElement.dataset.theme=theme||'light'
  bar.innerHTML=button('nav:0',logo,'logo')+`<nav aria-label="Navigation principale">${pages.map((t,i)=>button('nav:'+i,t,page===i?'active':'')).join('')}${button('locked','Mode campagne','lockNav','Lock','Mode campagne · En maintenance')}</nav><div class="tools row">${round('search','Search','Rechercher')+round('theme',theme==='dark'?'Sun':'Moon','Changer de thème')+round('alerts','Bell','Notifications',(unread().length||candidateList().length)?'alert':'')+button('profile','<span class="avatar">'+esc(me().initials)+'</span>'+icon('ChevronDown'),'profile','', 'Mon profil')}</div>`
+ openingActions()
  main.innerHTML=[home,campaigns,organisation,meetings,questions,team,announcements,toolsPage][page]()
+ if(tip){lit=document.querySelector('[data-a=\"'+tourStops[tourPos][0]+'\"]');if(lit){lit.classList.add('lit');lit.style.setProperty('--tour',tourStops[tourPos][3]);placeTip()}else finishTour()}
  const active=bar.querySelector('nav .active'),nav=bar.querySelector('nav')
  active.setAttribute('aria-current','page')
  if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.offsetLeft-30
 }
 function home(){
  let n=mytasks().length,m=following().length,gap=Math.round((dt(event('reveal')?.date||campaign)-dt(today))/86400000)
- return `<section class="hero"><div class="heroText"><div class="row date">${button('nav:1',(gap>0?'J − '+gap:gap<0?'J + '+(-gap):'Jour J'),'daycount','Orbit')} ${long(today)} ${today.slice(0,4)}</div><h1>Bonjour, ${esc(me().name)}</h1><p>Tu as ${button('tasks',plural(n,'tâche','tâches'),'')} en cours et ${button('follow',plural(m,'question'),'')} à suivre.</p></div><div class="insigne"><div class="mark">STARLIST</div></div></section>${shortcuts()}${agendaHome()}`
+ return `<section class="hero"><div class="heroText"><div class="row date">${button('nav:1',(gap>0?'J − '+gap:gap<0?'J + '+(-gap):'Jour J'),'daycount','Orbit')} ${long(today)} ${today.slice(0,4)}</div><h1>Bonjour, ${esc(me().name)}</h1><p>Tu as ${button('tasks',plural(n,'tâche','tâches'),'')} en cours et ${button('follow',plural(m,'question'),'')} à suivre.</p></div><div class="insigne"><div class="mark">STARLIST</div></div></section>${shortcuts()}${todayBlock()}${agendaHome()}`
 }
 function campaigns(){
  return heading('Campagnes','Des premiers préparatifs au rangement final.',button('new','Ajouter un événement','primary','Plus'))+`<div class="row wrap">${[['Préparatifs',event('prep')?.date||add(campaign,-18)],['Semaine de campagne',campaign],['Rangement',add(campaign,5)]].map(([t,d])=>button('jump:'+d,t,'chip '+(!allDates&&mode==='timeline'&&start===d?'active':''))).join('')}${button('all','Tout le déroulé',allDates?'chip active':'chip','ListOrdered')}</div>`+schedule()
@@ -583,10 +1124,10 @@ function calendar(){
 }
 function eventRows(ev){return ev.map(e=>`<div class="item">${tile(...types[e.k])}${button('event:'+e.id,`<b>${esc(e.title)}</b><small>${long(e.date)} · ${time(e)}${e.confirmed?'':' *'} · ${esc(e.place)}</small>`,'grow')}${round('edit:'+e.id,'Pencil','Modifier '+e.title)}</div>`).join('')||'<p class="muted">Aucun événement pour le moment.</p>'}
 function tasklist(tasks){
- return '<div>'+ (tasks.map(t=>`<div class="item">${button('check:'+t.id,`<span>${t.done?icon('Check'):''}</span>`,'tick '+(t.done?'on':''),'',t.done?'Rouvrir '+t.title:'Terminer '+t.title)}${button('taskedit:'+t.id,`<b>${esc(t.title)}</b><small>${esc(t.pole)}</small>`,'grow')}${!t.who&&!t.done&&!bankGuard(t)?button('claim:'+t.id,'Je m’en occupe','link'):''}${t.date?'<small>'+short(t.date)+'</small>':''}</div>`).join('')||'<p class="muted space">Rien à faire pour le moment.</p>')+'</div>'
+ return '<div>'+ (tasks.map(t=>`<div class="item">${button('check:'+t.id,`<span>${t.done?icon('Check'):''}</span>`,'tick '+(t.done?'on':''),'',t.done?'Rouvrir '+t.title:'Terminer '+t.title)}${button('taskedit:'+t.id,`<b>${esc(t.title)}</b><small>${esc(taskPlace(t))} · ${esc(person(t.who)?.name||'À répartir')}</small>`,'grow')}${!t.who&&!t.done&&!bankGuard(t)?button('claim:'+t.id,'Je m’en occupe','link'):''}${t.date?'<small>'+short(t.date)+'</small>':''}</div>`).join('')||'<p class="muted space">Rien à faire pour le moment.</p>')+'</div>'
 }
 function qlist(qs){
- return '<div>'+(qs.map(q=>`<div class="item">${button('q:'+q.id,`<b>${esc(q.title)}</b><small>${esc(context(q))} · ${plural(q.answers.length,'réponse')}</small>`,'grow')}${q.solved?badge(q.decision?'Acté':'Résolue','mint'):q.answers.length?badge('En discussion','violet'):badge('Sans réponse','golden')}</div>`).join('')||'<p class="muted space">Aucune question ici pour le moment.</p>')+'</div>'
+ return '<div>'+(qs.map(q=>`<div class="item">${button('q:'+q.id,`<b>${esc(q.title)}</b><small>${esc(context(q))} · ${plural(q.answers.length,'réponse')}</small>`,'grow')}${problemOf(q)&&!q.solved?badge('Problème','golden'):q.solved?badge(q.decision?'Acté':'Résolue','mint'):q.answers.length?badge('En discussion','violet'):badge('Sans réponse','golden')}</div>`).join('')||'<p class="muted space">Aucune question ici pour le moment.</p>')+'</div>'
 }
 
 
@@ -624,8 +1165,8 @@ function openGroup(id){
  ${g.id==='p6'?stats()+button('budget','Tableau de trésorerie','primary','Wallet')+(controlePermis()?'<small>Le bureau restreint peut suivre les écarts et l’historique dans l’onglet Contrôle.</small>':''):''}
  <div><div class="spread"><h3>Sujets</h3>${(rights(g.id)?button('addsubject:'+g.id,'Ajouter un sujet','link','Plus'):button('access:'+g.id,'Demander l’accès','link','KeyRound'))}</div>
  ${topics.map(s=>`<div class="item">${tile('FileText',g.col)+button('subject:'+s.id,`<b>${esc(s.name)}</b><small>${esc(s.owner||'Équipe '+g.name)}</small>`,'grow')+(rights(s.id)?round('editsubject:'+s.id,'Pencil','Modifier '+s.name):round('access:'+s.id,'KeyRound','Demander l’accès'))}</div>`).join('')||'<p class="muted small">Ajoute un premier sujet pour organiser ce domaine.</p>'}</div>
- <div><div class="spread"><h3>Questions</h3>${button('askgroup:'+id,'Poser une question','link','MessageCirclePlus')}</div>${qlist(qs)}</div>
- <div><h3>Tâches du domaine</h3>${tasklist(state.tasks.filter(t=>t.pole===g.name))}</div>${events.length?`<div><h3>Événements liés</h3>${eventRows(events)}</div>`:''}
+ <div><div class="spread"><h3>Questions</h3>${button('issueDomain:'+id,'Signaler un problème','link','Megaphone')+button('askgroup:'+id,'Poser une question','link','MessageCirclePlus')}</div>${qlist(qs)}</div>
+ <div><div class="spread"><h3>Tâches du domaine</h3>${enhanced()?button('areaTask:'+id,'Ajouter','link','Plus','Ajouter une tâche au pôle'):''}</div>${tasklist(state.tasks.filter(t=>t.pole===g.name&&t.scope!=='event'))}</div>${events.length?`<div><h3>Événements liés</h3>${eventRows(events)}</div>`:''}
  <div><h3>${id==='p6'?'Équipe de trésorerie':'Volontaires'}</h3><p class="small muted space">${esc(state.people.filter(p=>jobIds(p).includes(id)).map(p=>p.name).join(' · ')||'Personne pour le moment')}</p></div>`)
 }
 const eventOptions=()=>[['','Aucun événement'],...state.events.map(e=>[e.id,e.title+' · '+short(e.date)])]
@@ -642,32 +1183,29 @@ function openSubject(id){
  ${e?`<section><h3>Événement lié</h3>${eventRows([e])}</section>`:''}
  <div><div class="spread"><h3>Questions du sujet</h3>${button('asksubject:'+id,'Poser une question','link','MessageCirclePlus')}</div>${qlist(state.qs.filter(q=>q.subject===s.id))}</div>${rights(g.id)?button('addsubject:'+g.id,'Ajouter un autre sujet','soft','Plus'):''}`,'domain:'+g.id)
 }
-function qRecipients(id){
- const people=subscriptions(id)
- return icon('Bell')+`<span>${people.length?'Alerte pour '+people.map(p=>esc(p.name)).join(', ')+'.':'Aucun autre profil ne suit ce domaine.'} La question restera visible dans Questions.</span>`
-}
 function subOptions(gid){return [['','Tout le domaine'],...state.topics.filter(t=>t.group===gid).map(t=>[t.id,t.name])]}
-function ask(id,topic='',gid='',sid='',origin=''){
+function ask(id,topic='',gid='',sid='',origin='',issue=false){
  const e=event(id),p=subject(sid),orig=group(gid)
  const target=gid||(e?defaultGroup(e):me().groups[0]||state.groups[0].id)
- show('Poser une question',form('ask',
+ show(issue?'Signaler un problème':'Poser une question',form('ask',
  (topic?`<div class="box"><b>${post(origin)?"Annonce":"Point de discussion"}</b><input type="hidden" name="origin" value="${esc(origin)}"><p class="word">${esc(topic)}</p></div><input type="hidden" name="topic" value="${esc(topic)}">`:'')+
  (orig?`<div class="row">${tile(orig.ic,orig.col)}<b class="word">${esc(orig.name)}</b></div><input type="hidden" name="group" value="${target}">`:select('group','Domaine à prévenir',state.groups.map(g=>[g.id,g.name]),target))+
  (p?`<b class="word">${esc(p.name)}</b><input type="hidden" name="subject" value="${p.id}">`:`<div id="subjects">${select('subject','Sujet',subOptions(target),'')}</div>`)+
  (e?`<small class="word">${esc(e.title)} · ${long(e.date)}</small><input type="hidden" name="event" value="${e.id}">`:`<input type="hidden" name="event" value="">`)+
- textfield('title','Ta question')+check('anon','Masquer mon nom aux autres membres')+`<div class="qto" id="audience">${qRecipients(target)}</div>`,'Envoyer la question'),sid?'subject:'+sid:orig?'domain:'+gid:e?'event:'+e.id:'')
+ check('problem','Signaler un problème',issue)+(enhanced()?select('direct','Prévenir aussi',[['','Personne en plus'],...state.people.filter(p=>p.id!==activeUser).map(p=>[p.id,p.name])],''):'')+textfield('title',issue?'Que se passe-t-il ?':'Ta question')+check('anon','Masquer mon nom aux autres membres')+`<div class="qto" id="audience">${qRecipients(target,id,sid,'',issue)}</div>`,issue?'Envoyer le signalement':'Envoyer la question'),sid?'subject:'+sid:orig?'domain:'+gid:e?'event:'+e.id:'')
 }
 function viewQ(id){
  let q=question(id),e=event(q.event),g=group(q.group)||{ic:"FolderOpen",name:"Domaine archivé"},s=subject(q.subject),f=interested(q)
  if(unread().some(a=>a.question===id))mark(id)
 
- show('Question',`<div class="spread">${button(g.id?'domain:'+g.id:'nav:2',esc(g.name),'chip',g.ic)+button('watch:'+id,f?'Suivie':'Suivre',f?'chip active':'chip',f?'Star':'Bell')}</div>
+ show(problemOf(q)?'Problème':'Question',`<div class="spread">${button(g.id?'domain:'+g.id:'nav:2',esc(g.name),'chip',g.ic)+button('watch:'+id,f?'Suivie':'Suivre',f?'chip active':'chip',f?'Star':'Bell')}</div>
  ${s||e?`<div class="group wrap">${s?button('subject:'+s.id,esc(s.name),'qaLink','FileText'):''}${e?button('event:'+e.id,esc(e.title)+' · '+short(e.date),'qaLink','CalendarDays'):''}</div>`:''}
  ${q.topic?`<div class="box">${fetchItem(q.origin)?button(itemLink(q.origin),post(q.origin)?'Revoir l’annonce':'Revoir la réunion','link','ArrowUpRight'):'<b>Contexte</b>'}<p class="word">${esc(q.topic)}</p></div>`:''}
  <div><h3 class="word">${esc(q.title)}</h3><small>${q.anon?'Anonyme':esc(person(q.author)?.name||'Équipe '+g.name)} · ${q.solved?(q.decision?'Acté en réunion':'Résolue'):'Question ouverte'}</small></div>${rights(id)?controls(id,'qedit'):''}
  ${q.destinations?`<p class="qto">${icon('Bell')}${q.destinations.length?plural(q.destinations.length,'profil averti','profils avertis')+' · '+esc(g.name):'Aucun autre profil inscrit au moment de la publication.'}</p>`:''}
  ${q.answers.map((t,i)=>`<div class="box"><small>${esc(person(q.answerAuthors[i])?.name||'Réunion')}</small><p class="word">${esc(t)}</p>${q.decision&&i===q.answers.length-1?badge('Acté','mint'):''}</div>`).join('')}
  ${q.solved?button('reopen:'+id,'Rouvrir la discussion','soft','RotateCcw'):form('answer:'+id,textfield('answer','Ta réponse'),'Répondre')+(q.answers.length?`<div class="row wrap">${button('resolve:'+id,'Marquer résolue','soft','CircleCheck')+button('act:'+id,'Acter la dernière réponse','soft','NotebookText')}</div>`:'')}`)
+ modal.dataset.panel='thread';modal.dataset.thread=id
 }
 
 
@@ -683,9 +1221,9 @@ function viewQ(id){
 
 
 
-const filters={'Toutes':()=>true,'À suivre':q=>interested(q)&&!q.solved,'Mes questions':q=>q.author===me().id,'Mes domaines':q=>me().groups.includes(q.group),'Sans réponse':q=>!q.answers.length,'En discussion':q=>q.answers.length&&!q.solved,'Résolues':q=>q.solved}
+const filters={'Toutes':()=>true,'Problèmes':q=>problemOf(q)&&!q.solved,'À suivre':q=>interested(q)&&!q.solved,'Mes questions':q=>q.author===me().id,'Mes domaines':q=>me().groups.includes(q.group),'Sans réponse':q=>!q.answers.length,'En discussion':q=>q.answers.length&&!q.solved,'Résolues':q=>q.solved}
 function questions(){
- return heading('Questions','Un seul fil par question, partagé avec sa fiche et la réunion associée.',button('ask','Poser une question','primary','Plus'))+`<div class="row wrap">${Object.keys(filters).map(t=>button('filter:'+t,t,'chip '+(filter===t?'active':''))).join('')}</div><div class="panel section">${qlist(state.qs.filter(filters[filter]))}</div>`
+ return heading('Questions','Un seul fil par question, partagé avec sa fiche et la réunion associée.','<div class="group wrap">'+button('issue','Signaler un problème','soft','Megaphone')+button('ask','Poser une question','primary','Plus')+'</div>')+`<div class="row wrap">${Object.keys(filters).map(t=>button('filter:'+t,t,'chip '+(filter===t?'active':''))).join('')}</div><div class="panel section">${qlist(state.qs.filter(filters[filter]))}</div>`
 }
 const plans={},plansKit={}
 
@@ -697,11 +1235,11 @@ function detail(id){
  show(e.title,`<div class="spread"><div class="row">${tile(ic,color)}<div><h3>${long(e.date)} ${e.date.slice(0,4)}</h3><p class="brand">${time(e)}</p></div></div>${(rights(id)?controls(id,'edit'):button('edit:'+id,'Horaires','soft','Clock3')+button('access:'+id,'Demander l’accès','link','KeyRound'))}</div>
  <div class="group wrap">${badge(e.place,'stone','MapPin')+badge(e.pole,color,'Users')+(e.confirmed?badge('Horaire confirmé','mint'):badge('Horaire proposé','golden'))}</div>
  <p class="word">${esc(e.note)}</p>${timingWarning(e)}<div class="row wrap">${(!on&&bankGuard(e)?button('chooseJobs','Demander l’accord du bureau','soft','KeyRound'):button('help:'+id,on?'Je participe':'Je donne un coup de main',on?'soft active':'primary',on?'Check':'HandHeart'))+button('ask:'+id,'Poser une question','soft','MessageCirclePlus')}</div>
- ${steps?`<section class="stack box"><h3>Déroulé</h3><div>${steps.map(([t,d])=>`<div class="step"><div><b>${t}</b><p class="muted">${d}</p></div></div>`).join('')}</div></section>`:''}
+ ${enhanced()?teamNeeds(e):''}${steps?`<section class="stack box"><h3>Déroulé</h3><div>${steps.map(([t,d])=>`<div class="step"><div><b>${t}</b><p class="muted">${d}</p></div></div>`).join('')}</div></section>`:''}
  ${plansKit[id]?`<div><h3>Matériel</h3><p class="space muted">${plansKit[id]}</p></div>`:''} 
  ${state.topics.filter(t=>t.event===id).map(t=>button('subject:'+t.id,esc(group(t.group)?.name+' · '+t.name),'subject','FileText')).join('')}
  <div><div class="line"><h3>À faire</h3>${button('newtask:'+id,'Ajouter','link','Plus')}</div>${tasklist(tasks)}</div>
- <div><div class="line"><h3>Questions (${qs.length})</h3>${button('ask:'+id,'Demander','link','Plus')}</div>${qlist(qs)}</div>
+ <div><div class="spread"><h3>Questions (${qs.length})</h3>${button('issueEvent:'+id,'Signaler un problème','link','Megaphone')+button('ask:'+id,'Demander','link','Plus')}</div>${qlist(qs)}</div>
  <div><h3>Ressources</h3><div class="row wrap space">${button('budget','Trésorerie','soft','Wallet')+button('nav:3','Réunion','soft','NotebookText')+button('nav:2','Pôles','soft','LayoutGrid')}</div></div>`)
  modal.dataset.event=id
 }
@@ -737,13 +1275,13 @@ function edit(id,date){
 function search(v){
  const norm=s=>s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'')
  let m=t=>norm(t).includes(norm(v.trim()))
- let items=[...state.events.map(e=>[e.title,short(e.date)+' · '+e.pole,'event:'+e.id,e.note+' '+e.place]),...state.qs.map(q=>[q.title,'Question · '+context(q),'q:'+q.id,q.answers.join(' ')+' '+(q.topic||'')]),...state.tasks.map(t=>[t.title,'Tâche · '+t.pole,'taskedit:'+t.id]),...state.groups.map(g=>[g.name,g.desc,'domain:'+g.id,g.body]),...state.topics.map(t=>[t.name,group(t.group).name,'subject:'+t.id,t.note+' '+t.owner]),...readable().map(m=>[m.title,m.type+' · '+displayDay(m.date),'meeting:'+m.id,m.notes+' '+m.points.map(p=>p.text).join(' ')]),...state.posts.map(p=>[p.title,'Annonce','post:'+p.id,p.body])]
+ let items=[...state.events.map(e=>[e.title,short(e.date)+' · '+e.pole,'event:'+e.id,e.note+' '+e.place]),...state.qs.map(q=>[q.title,'Question · '+context(q),'q:'+q.id,q.answers.join(' ')+' '+(q.topic||'')]),...state.tasks.map(t=>[t.title,'Tâche · '+taskPlace(t),'taskedit:'+t.id]),...state.groups.map(g=>[g.name,g.desc,'domain:'+g.id,g.body]),...state.topics.map(t=>[t.name,group(t.group).name,'subject:'+t.id,t.note+' '+t.owner]),...readable().map(m=>[m.title,m.type+' · '+displayDay(m.date),'meeting:'+m.id,m.notes+' '+m.points.map(p=>p.text).join(' ')]),...state.posts.map(p=>[p.title,'Annonce','post:'+p.id,p.body])]
  for(const k of Object.keys(toolMeta))for(const t of state[k])items.push([t.title,toolMeta[k][0],'locate:'+t.id,t.note||''])
  $('#results').innerHTML=items.filter(a=>m(a.join(' '))).map(([n,d,a])=>button(a,`<b>${esc(n)}</b><small>${esc(d)}</small>`,'item wide')).join('')||'Aucun résultat.'
 }
 function setView(date,force=false){if(force||date<start||date>add(start,5))start=date;month=date.slice(0,7)+'-01'}
 function go(n){close();page=n;render();window.scrollTo(0,0)}
-function act(action){
+function runAction(action){
  let [a,id]=action.split(':')
  if(liveAction(a,id))return
  if(!state)return
@@ -810,7 +1348,7 @@ function act(action){
  }
 }
 document.addEventListener('click',ev=>{
- const b=ev.target.closest('button[data-a]');if(b){act(b.dataset.a);return}
+ const b=ev.target.closest('button[data-a]');if(b){if(b.dataset.alert)activateAlert(b.dataset.alert);act(b.dataset.a);return}
  if(ev.target===modal){let r=modal.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)close()}
 })
 document.addEventListener('keydown',ev=>{if(state&&(ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'&&!modal.open){ev.preventDefault();act('search')}})
@@ -878,6 +1416,7 @@ function saveEditor(f){
  const v=Object.fromEntries(data.entries())
  if(a==='goto'){close();setView(v.date,true);render();return}
  for(const k of ['groups','leads','pin'])v[k]=data.getAll(k)
+ if(a==='ask'&&!enhanced()&&v.problem&&!/^\[Problème\]/i.test(v.title))v.title='[Problème] '+v.title
  if(!handleJobForm(a,v,id))return
  if(a==='portion')return recipeCard(id,Number(v.portions))
  if(a==='ledgerWrite')return saveMoney(v)
@@ -932,7 +1471,7 @@ modal.addEventListener('change',ev=>{
  clearError(el)
  if(f?.dataset.form==='ask'&&el.name==='group'){
   $('#subjects').innerHTML=select('subject','Sujet',subOptions(el.value),'')
-  $('#audience').innerHTML=qRecipients(el.value)
+  updateRecipients()
  }
 })
 
@@ -996,7 +1535,7 @@ function removeItem(id,ok){
 
 
  const info=({events:'Les sujets, les tâches et les questions restent disponibles. Leurs liens avec cet événement seront retirés.',groups:'Les '+subs.length+' sujets du domaine iront aussi dans la corbeille. Les événements et les questions resteront consultables.',topics:'L’événement et les questions seront conservés.',posts:'Les questions restent dans le fil commun.',minutes:'Les points de cette réunion suivront le compte rendu. Les questions déjà publiées resteront visibles.'})[kind]||'Tu pourras restaurer cet élément dans la corbeille.'
- if(!ok)return show('Supprimer cet élément ?',`<h3 class="word">${esc(itemTitle(x))}</h3><p>${info}</p><div class="row">${button('remove:'+id,'Supprimer','primary','Trash2')+button('close','Annuler')}</div>`,itemLink(id))
+ if(!ok)return show('Supprimer cet élément ?',`<h3 class="word">${esc(itemTitle(x))}</h3><p>${info}</p><div class="row">${button('remove:'+id,'Supprimer','primary','Trash2')+button('up','Annuler')}</div>`,itemLink(id))
 }
 
 
@@ -1030,15 +1569,46 @@ function removeItem(id,ok){
 
 
 
-function editTask(id='',eid=''){
- const t=state.tasks.find(t=>t.id===id)
- if(t&&!rights(id))return access(id)
- show(t?'Modifier la tâche':'Nouvelle tâche',form('todo:'+id,input('title','Tâche',t?.title||'','text','required maxlength="140"')+select('event','Événement',eventOptions(),t?.event||eid)+input('date','Échéance (facultatif)',t?.date||'','date','')+select('who','Qui s’en occupe ?',[['','Renfort à trouver'],...state.people.map(p=>[p.id,p.name])],t?t.who:me().id),t?'Enregistrer':'Enregistrer la tâche')+(t?button('drop:'+id,'Supprimer la tâche','link','Trash2'):''),eid?'event:'+eid:'tasks')
+const names=ids=>ids.map(id=>person(id)?.name||'Membre').join(', ')
+const shiftTime=(e,z)=>z.start?time(z):time(e)
+const shiftDate=(e,z)=>z.start&&e.end&&e.end<e.start&&z.start<e.start?add(e.date,1):e.date
+const places=z=>z.total-z.team.length
+const shiftKey=(e,z)=>e.id+'.'+z.id
+function teamNeeds(e){
+ const edit=rights(e.id),slots=e.shifts||[],kit=e.gear||[]
+ const title=(t,cmd)=>'<div class="spread"><h3>'+t+'</h3>'+(edit?button(cmd+':'+e.id,'Ajouter','link','Plus','Ajouter · '+t):'')+'</div>'
+ const crew=state.people.filter(p=>p.helps.includes(e.id)).map(p=>p.id)
+ return `<section class="prep">${title('Créneaux et renforts','shiftForm')}
+ ${crew.length?'<p class="small">Pour tout l’événement · '+esc(names(crew))+'</p>':''}
+ ${slots.map(z=>{
+  const key=shiftKey(e,z),mine=z.team.includes(me().id),n=places(z)
+  return `<div class="need"><div class="spread"><b class="word">${esc(z.title)}</b>${badge(n?n+' / '+z.total+' à pourvoir':'Complet',n?'violet':'mint')}</div>
+  <small>${esc(group(z.group)?.name||'Liste')} · ${short(shiftDate(e,z))} · ${shiftTime(e,z)}</small>
+  ${z.team.length?'<p class="small word">'+esc(names(z.team))+'</p>':''}
+  <div class="group wrap">${!mine&&(bankGuard(z)||bankGuard(e))?button('chooseJobs','Accord du bureau','soft','KeyRound'):mine||n?button('shiftJoin:'+key,mine?'Libérer ma place':'Je prends une place',mine?'soft':'primary',mine?'Check':'HandHeart'):''}
+  ${n&&edit?button('shiftCall:'+key,z.called?'Clore l’appel':'Besoin de renfort','soft','Megaphone'):''}
+  ${edit?round('shiftForm:'+key,'Pencil','Modifier le créneau '+z.title):''}</div>
+  ${offerActions(e,z)}${z.called?'<small class="brand">Appel en cours · '+esc(group(z.group)?.name||'Liste')+'</small>':''}</div>`
+ }).join('')||'<small>Aucun besoin indiqué pour l’instant.</small>'}</section>
+ <section class="prep">${title('Matériel','kitForm')}${kit.length?'<small>'+kit.filter(a=>a.ready).length+' sur '+kit.length+' prêts</small>':''}
+ ${kit.map(a=>{
+ const key=shiftKey(e,a),mine=a.who===me().id,ok=edit||!a.who||mine
+ return `<div class="kitrow">${ok?button('kitReady:'+key,a.ready?icon('Check'):'','tick '+(a.ready?'on':''),'',(a.ready?'Remettre à préparer · ':'Marquer prêt · ')+a.title):badge(a.ready?'Prêt':'En cours','stone')}<div class="grow word"><b>${esc(a.title)}</b><small>${a.ready?'Prêt · ':''}${esc(person(a.who)?.name||'À répartir')}</small></div>${!a.ready&&(!a.who||mine)?button('kitMine:'+key,mine?'Me retirer':'Je m’en charge','link'):''}${edit?round('kitForm:'+key,'Pencil','Modifier '+a.title):''}</div>`
+ }).join('')||'<small>Aucun matériel renseigné.</small>'}</section>`
 }
+function needForm(e,row,isSlot){
+ if(!rights(e.id))return access(e.id)
+ const z=(isSlot?e.shifts:e.gear)?.find(t=>t.id===row)
+ const groupId=z?.group||defaultGroup(e),cmd=isSlot?'shiftSave':'kitSave'
+ let fields=`<input type="hidden" name="row" value="${esc(row)}">`+input('title',isSlot?'Mission':'Matériel et quantité',z?.title||'','text',isSlot?'required maxlength="70" placeholder="Filmer les défis"':'required maxlength="80" placeholder="2 rallonges de 10 m"')
+ if(isSlot)fields+=picker(groupId)+input('total','Personnes nécessaires',z?.total||3,'number','min="1" max="30" step="1" required')+'<small>Par défaut, horaires de l’événement · '+time(e)+'. Précise les deux heures pour un créneau plus court.</small><div class="half">'+input('start','Début',z?.start||'','time','')+input('end','Fin',z?.end||'','time','')+'</div><small>Tu pourras ensuite lancer un appel auprès du domaine choisi.</small>'
+ show((z?'Modifier':'Ajouter')+(isSlot?' un créneau':' du matériel'),form(cmd+':'+e.id,fields,z?'Enregistrer':'Ajouter')+(z?button('removeNeed:'+e.id+'.'+row+'.'+(isSlot?'shiftDrop':'kitDelete'),'Supprimer','link','Trash2'):''),'event:'+e.id)
+}
+function editTask(id,eid){taskEditor(id,eid)}
 function shortcuts(){
  const p=me(),news=state.posts.find(a=>!a.read.includes(p.id))||state.posts[0]
  const pins=(p.pins||['p1','p0','p6']).filter(group)
- return `<div class="spread quick"><div class="group wrap">${button('chooseJobs','Mes jobs','chip choose','ListChecks')}${pins.map(id=>button(id==='p6'?'budget':'domain:'+id,esc(group(id).name),'chip',group(id).ic)).join('')}${round('custom','SlidersHorizontal','Personnaliser mon accueil')}</div>${news?button('post:'+news.id,esc(news.title)+(news.read.includes(p.id)?'':' •'),'link word','Megaphone'):''}</div>`
+ return `<div class="spread quick"><div class="group wrap">${button('chooseJobs','Mes jobs','chip choose','ListChecks')}${pins.map(id=>button(id==='p6'?'budget':'domain:'+id,esc(group(id).name),'chip',group(id).ic)).join('')}${round('custom','SlidersHorizontal','Personnaliser mon accueil')}${historyItems().length?button('latest',plural(historyItems().length,'nouveauté'),'chip','Bell'):''}</div>${news?button('post:'+news.id,esc(news.title)+(news.read.includes(p.id)?'':' •'),'link word','Megaphone'):''}</div>`
 }
 function custom(){
  const p=me()
@@ -1068,7 +1638,7 @@ const displayDay=date=>short(date)+' '+date.slice(0,4)
 function meetings(){
  const rows=readable().filter(m=>statusFilter==='Tous'||m.points.some(p=>p.status===statusFilter))
  const decisions=state.qs.filter(q=>q.decision)
- return heading('Réunions','Retrouve une décision ou propose ton aide.',button('meetingedit','Ajouter une réunion','primary','Plus'))+
+ return heading('Réunions','Retrouve une décision ou propose ton aide.',button('decisions','Décisions','soft','NotebookText')+button('meetingedit','Ajouter une réunion','primary','Plus'))+
  '<div class="row wrap">'+['Tous',...Object.keys(states)].map(st=>button('status:'+st,st==='Renfort'?'Besoin de renfort':st,'chip '+(st===statusFilter?'active':''))).join('')+'</div><div class="feed section">'+(rows.map(m=>`<article class="panel"><div class="spread"><small>${displayDay(m.date)} · ${esc(m.type)}${m.secret?' · Bureau uniquement':''}</small>${button('meeting:'+m.id,'Ouvrir','link','ArrowUpRight')}</div>${button('meeting:'+m.id,'<h2 class="word">'+esc(m.title)+'</h2>','mtitle')}${m.points.filter(p=>statusFilter==='Tous'||p.status===statusFilter).slice(0,3).map(p=>button('meeting:'+m.id,badge(p.status,states[p.status])+'<span class="grow word">'+esc(p.text)+'</span>','brief')).join('')}<div class="spread"><small>${plural(m.points.length,'point')} · ${sourceOf(m)}</small>${button('pointnew:'+m.id,'Ajouter un point','link','Plus')}</div></article>`).join('')||'<p class="panel">Aucune réunion pour ce filtre.</p>')+
  (decisions.length&&['Tous','Acté'].includes(statusFilter)?'<article class="panel"><h2>Réponses actées</h2>'+decisions.map(q=>button('q:'+q.id,esc(q.answers.at(-1)),'brief')).join('')+'</article>':'')+'</div>'
 }
@@ -1355,10 +1925,11 @@ function notice(msg,problem=false){
  if(!el)return flash(msg)
  el.querySelector('.liveNotice')?.remove()
  const n=document.createElement('div');n.className='saved-note liveNotice';n.setAttribute('role',problem?'alert':'status')
- n.textContent=msg;el.prepend(n);modal.scrollTop=0
+ n.textContent=msg;const y=modal.scrollTop;el.prepend(n);modal.scrollTop=problem?0:y
 }
 function message(text){const e=$('#syncStatus');if(e)e.textContent=text}
 function signout(reason=''){
+ if(tip)finishTour()
  conn++;token='';account={};remember('token','');state=null;activeUser='';ledger=null;page=0;changedRemote=false;close();toast.innerHTML='';landing(reason)
 }
 function landing(reason=''){
@@ -1395,15 +1966,18 @@ function applyResult(r){
  if(r.token){token=r.token;remember('token',token)}
  if(r.access==='out'){signout('Session terminée. Reconnecte-toi.');return false}
  if(r.same)return true
- if(r.access!=='active'){close();state=null;ledger=null;account=r;landing();return false}
+ if(r.access!=='active'){if(tip)finishTour();close();state=null;ledger=null;account=r;landing();return false}
  if(!r.state||!r.uid)return false
  if(state&&r.version<state.version)return true
  if(state&&me()?.role!==r.state.people.find(x=>x.id===r.uid)?.role){close();ledger=null}
  document.body.classList.remove('landing')
  campaign=r.state.events.find(e=>e.id==='reveal')?.date||r.state.campaign||today
+ const first=!state
  if(!state){start=campaign;month=campaign.slice(0,7)+'-01'}
  activeUser=r.uid;state=r.state;account={access:'active'}
  if(!me())return signout()
+ if(location.hash.startsWith('#fiche=')||(!isDemo&&recall('fiche')))queueMicrotask(followLink)
+ else if(first)queueMicrotask(startHelp)
  render();message('À jour · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))
  return true
 }
@@ -1435,8 +2009,10 @@ let syncAgain=false
 function refreshInbox(previous,candidates,financeAlert){
  const present=modal.open, key=modal.dataset.panel
  const newRequest=candidateList().some(m=>!candidates.has(m.id))
- const a=unread().find(a=>!previous.has(a.id))||(newRequest?{action:'members',kind:'Nouvelle demande · Trésorerie'}:financeAlert)
- if(present&&(key==='alerts'||key==='members'&&bureau())){
+ const a=unread().find(a=>!previous.has(a.id)&&alertRelevant(a))||unread().find(a=>!previous.has(a.id))||(newRequest?{action:'members',kind:'Nouvelle demande · Trésorerie'}:financeAlert)
+ if(present&&key==='thread'&&a&&a.question===modal.dataset.thread&&!modal.querySelector('[name="answer"]')?.value){
+  const y=modal.scrollTop;viewQ(a.question);modal.scrollTop=y
+ }else if(present&&(key==='alerts'||key==='members'&&bureau())){
   const y=modal.scrollTop
   if(key==='alerts')alertsPanel()
   else members()
@@ -1457,7 +2033,7 @@ function refreshInbox(previous,candidates,financeAlert){
    }
   }
  }
- if(a&&me().notifications)deviceNotice('Nouvelle activité sur STARLIST')
+ if(a&&me().notifications)deviceNotice(a.question?(alertRelevant(a)?'Une discussion attend ton attention.':'Du nouveau dans une discussion.'):'Nouvelle activité sur STARLIST')
 }
 async function sync(force=false){
  if(!token||document.hidden&&!force)return
@@ -1490,13 +2066,15 @@ function deviceNotice(text){
 }
 async function notifications(){
  if(!('Notification'in window))return notice('Les alertes du site restent disponibles sur cet appareil.')
- if(recall('alerts')==='1'){remember('alerts','');return notice('Alertes de cet appareil désactivées.')}
+ if(recall('alerts')==='1'){remember('alerts','');if(screenKey==='notificationPrefs')notifPreferences();return notice('Alertes de cet appareil désactivées.')}
  try{const ok=await Notification.requestPermission()==='granted'
  if(ok)remember('alerts','1')
+ if(screenKey==='notificationPrefs')notifPreferences()
  notice(ok?'Alertes activées lorsque la page est ouverte.':'Alertes du site uniquement.')}catch{notice('Utilise les alertes dans le site.')}
 }
 async function mutate(cmd,id='',v={}){
  if(!state||busy)return
+ const prev=snapshot(),stack=trail.slice()
  const seq=conn
  toggleBusy(true)
  try{
@@ -1515,9 +2093,10 @@ async function mutate(cmd,id='',v={}){
  changedRemote=false;close()
  if(cmd==='edit'||cmd==='hours'){setView(v.date);render()}
  toggleBusy(false)
+ if(resumeAction(cmd,r.next,prev,stack)){if(!['watch','read','help','seen','vote'].includes(cmd))notice('Enregistré');return}
  if(r.next)act(r.next)
  if(cmd==='read')alertsPanel()
- if(cmd==='check'&&page!==0)act('tasks')
+ if(cmd==='check'&&page!==0&&page!==2)act('tasks')
  if(!['watch','read','help','seen','vote'].includes(cmd))notice('Enregistré')
  }catch(e){notice(e.message,true)}
  finally{toggleBusy(false)}
@@ -1534,7 +2113,7 @@ function team(){
  const count=state.membership.filter(m=>m.status==='pending').length+candidateList().length
  const staff=bureau()?button('members','Gérer les accès'+(count?' · '+count:''),'primary','Users'):''
  const members=[...state.people].sort((a,b)=>a.name.localeCompare(b.name,'fr'))
- return heading('Équipe',members.length+' membres validés sur 30',staff+button('chooseJobs','Mes jobs','soft','ListChecks')+button('rights','Autorisations','soft','KeyRound'))+`<div class="duo"><section class="panel stack"><h2>Annuaire</h2>${members.map(p=>`<div class="item"><span class="avatar">${esc(p.initials)}</span><div class="grow word"><b>${esc(p.name)} · ${esc(p.role)}</b><p class="small muted">${esc(groupNames(p)||'Aucun domaine')}</p></div>${p===me()?button('profile','Mon profil','link'):''}</div>`).join('')}</section><section class="panel stack"><h2>Mes engagements</h2><div class="row wrap">${jobIds(me()).map(id=>group(id)?button('domain:'+id,esc(group(id).name),'chip',group(id).ic):'').join('')}</div><div>${eventRows(me().helps.map(event).filter(Boolean))}</div>${button('nav:1','Parcourir les événements','soft','CalendarDays')}</section></div>`
+ return heading('Équipe',members.length+' membres validés sur 30',staff+button('shifts','Effectifs','soft','Users')+button('available','Disponibilités','soft','CalendarDays')+button('chooseJobs','Mes jobs','soft','ListChecks')+button('rights','Autorisations','soft','KeyRound'))+`<div class="duo"><section class="panel stack"><h2>Annuaire</h2>${members.map(p=>`<div class="item"><span class="avatar">${esc(p.initials)}</span><div class="grow word"><b>${esc(p.name)} · ${esc(p.role)}</b><p class="small muted">${esc(groupNames(p)||'Aucun domaine')}</p></div>${p===me()?button('profile','Mon profil','link'):''}</div>`).join('')}</section><section class="panel stack"><h2>Mes engagements</h2><div class="row wrap">${jobIds(me()).map(id=>group(id)?button('domain:'+id,esc(group(id).name),'chip',group(id).ic):'').join('')}</div><div>${eventRows(me().helps.map(event).filter(Boolean))}</div>${button('nav:1','Parcourir les événements','soft','CalendarDays')}</section></div>`
 }
 function members(id){
  if(!bureau())return
@@ -1595,7 +2174,7 @@ function liveFollowups(a,id){
 }
 function assignmentSafe(v,id){
  const e=event(v.event),w=person(v.who)
- if(isTreasuryItem(e||state.tasks.find(t=>t.id===id))&&w&&!treasuryRole(w)){
+ if((v.area==='p6'||isTreasuryItem(e||state.tasks.find(t=>t.id===id)))&&w&&!treasuryRole(w)){
   notice('Pour la trésorerie, choisis une personne déjà validée ou laisse le poste vacant.',true)
   return false
  }
@@ -1609,6 +2188,7 @@ function handleJobForm(a,v,id){
 
 
 function liveAction(a,id){
+ if(guideActions(a)||smartActions(a,id)||crewActions(a,id))return true
  if(liveFollowups(a,id))return true
  if(a==='locked'&&state){show('Mode campagne','<b>En maintenance</b><p>Le mode campagne ouvrira pendant la semaine de campagne. Tu peux déjà consulter la frise.</p>'+button('nav:1','Voir la frise','primary','CalendarDays'));return true}
  if(a==='close'){close();return true}
@@ -1621,7 +2201,7 @@ function liveAction(a,id){
  if(a==='members'||a==='member'){members(id);return true}
  if(a==='notifications'){notifications();return true}
  if(a==='readAll'){mutate('read');return true}
- if(a==='check'&&!rights(id))return false
+ if(a==='check'&&!rights(id)){act('access:'+id);return true}
  if(['subscribe','watch','help','check','join','allow','reject','revoke','remove','restore','detach','resolve','act','reopen','claim','closepoll'].includes(a)){mutate(a,id);return true}
  if(a==='backLedger'){drawLedger();return true}
  if(a==='locate'){modeTools=Object.keys(toolMeta).find(k=>state[k].some(t=>t.id===id))||'polls';go(7);if(modeTools==='recipes')recipeCard(id);return true}
@@ -1665,7 +2245,7 @@ function auditLines(){
  }).join('')
  return `<div class="spread"><h3>Historique STARLIST</h3>${logs.length?badge(plural(Math.min(logs.length,20),'mise à jour','mises à jour'),'stone'):''}</div>
  ${list?'<ol class="moneyLog">'+list+'</ol>':'<p class="small muted">Aucune modification de trésorerie dans l’historique récent.</p>'}
- <small>Les dernières saisies sur le site indiquent la date et l’auteur. Les modifications faites directement dans Sheets et le détail des cellules ne figurent pas dans ce journal.</small>`
+ <small>Journal des mises à jour depuis STARLIST. Les éditions directes dans Sheets ne sont pas incluses.</small>`
 }
 const checkAmount=x=>x!==''&&x!=null&&(typeof x!=='number'||!Number.isFinite(x)||x!==0)
 function checkRows(book){
@@ -1682,7 +2262,7 @@ function ledgerControl(){
  return `<div class="ledgerControl">
  <section><div class="spread"><h3>Écarts et remboursements</h3>${badge(plural(rows.length,'ligne'),'stone')}</div>
  ${list?'<div class="auditList">'+list+'</div><small>Sélectionne une personne pour retrouver sa ligne dans les montants individuels.</small>':'<p class="small muted">Aucun écart ou remboursement non nul renseigné.</p>'}</section>
- <section id="moneyHistory">${auditLines()}</section></div>`
+ <section id="moneyHistory">${auditLines()}</section></div>${historyDetails()}`
 }
 function showMoneyRow(id){
  if(!controlePermis()||!ledger||!ledger.rows[1].some(r=>r.line===Number(id)))return
@@ -1703,14 +2283,14 @@ function financeSync(old){
 
 function stats(){
  if(!ledger)return '<p class="small muted">Ouvre le tableau pour consulter le solde, les recettes et les dépenses.</p>'
- return `<section class="money"><div><small>Solde disponible</small><strong>${ledger.net===null?'À confirmer':euros(ledger.net)}</strong></div><div><small>Recettes brutes</small><strong>${euros(ledger.gross)}</strong></div><div><small>Dépenses</small><strong>${euros(ledger.charge)}</strong></div></section><small>${ledger.net===null?'Le solde reste à confirmer par la trésorerie ou le bureau restreint avant toute commande.':'Solde confirmé.'} Les recettes correspondent aux virements reçus.</small>`
+ return `<section class="money"><div><small>Solde disponible</small><strong>${ledger.net===null?'À confirmer':euros(ledger.net)}</strong></div><div><small>Recettes brutes</small><strong>${euros(ledger.gross)}</strong></div><div><small>Dépenses</small><strong>${euros(ledger.charge)}</strong></div></section><small>${ledger.net===null?'Le solde reste à confirmer par la trésorerie ou le bureau restreint avant toute commande.':'Solde confirmé.'} Les recettes correspondent aux virements reçus.</small>${orderBalance()}`
 }
 function drawLedger(){
  if(!ledger||!state)return
  if(![0,1].includes(tabNum)&&!(tabNum===2&&controlePermis()))tabNum=0
  const audit=tabNum===2, f=peutSaisir()&&!audit, url=ledger.urls?.[tabNum],rows=ledger.rows[tabNum]
  let table=audit?ledgerControl():`<div tabindex="0" class="scrollTable"><table><thead><tr>${headers[tabNum].map(h=>'<th scope="col">'+esc(h)+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr tabindex="-1" id="financeRow'+r.line+'">'+r.cells.map((v,i)=>!i?'<th scope="row">'+esc(v)+'</th>':'<td>'+(f?button('money:'+tabNum+'.'+r.line+'.'+(i+1),euros(v),'amount','','Modifier '+r.cells[0]+' · '+headers[tabNum][i]):euros(v))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
- show('Tableau de trésorerie',`<div class="spread">${badge(audit?'Contrôle du bureau':f?'Édition autorisée':me().role==='VP'?'VP · Consultation et contrôle':'Lecture seule',audit?'rose':'stone',audit?'ShieldCheck':'Wallet')}<div class="group">${round('reloadbook','RefreshCw','Actualiser')+button('expand',wide?'Réduire':'Plein écran','soft',wide?'Minimize2':'Maximize2')}</div></div>${stats()}${me().role==='VP'&&!peutSaisir()?'<small class="box">VP · Le serveur autorise pour l’instant la consultation et le contrôle. La modification des montants attend la mise à jour du serveur.</small>':''}<div class="spread"><div class="group wrap">${['Dépenses','Montants individuels',...(controlePermis()?['Contrôle']:[])].map((n,i)=>button('sheet:'+i,n,'chip '+(i===tabNum?'active':''))).join('')}</div>${peutSaisir()?button('money:2.2.2',ledger.net===null?'Valider le solde':'Réviser le solde','link','Pencil'):''}</div><div id="ledgerView" class="stack">${table}${f?'<small>Touche une case pour la modifier. Une modification du tableau demande une nouvelle validation du solde.</small>':''}</div><div class="spread"><small id="fresh">Actualisé à ${new Date(lastLedger).toLocaleTimeString('fr-FR')} · toutes les 30 s</small>${f&&url?`<a class="sheetlink" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon('ExternalLink')} Ouvrir Google Sheets</a>`:''}</div>${f&&url?'<small>L’éditeur Google nécessite un accès au fichier. Tu peux modifier les montants directement ici avec ton rôle.</small>':''}`,group('p6')?'domain:p6':'')
+ show('Tableau de trésorerie',`<div class="spread">${badge(audit?'Contrôle du bureau':f?'Édition autorisée':me().role==='VP'?'VP · Consultation et contrôle':'Lecture seule',audit?'rose':'stone',audit?'ShieldCheck':'Wallet')}<div class="group">${round('reloadbook','RefreshCw','Actualiser')+button('expand',wide?'Réduire':'Plein écran','soft',wide?'Minimize2':'Maximize2')}</div></div>${stats()}${me().role==='VP'&&!peutSaisir()?'<small class="box">VP · Le serveur autorise pour l’instant la consultation et le contrôle. La modification des montants attend la mise à jour du serveur.</small>':''}<div class="spread"><div class="group wrap">${['Dépenses','Montants individuels',...(controlePermis()?['Contrôle']:[])].map((n,i)=>button('sheet:'+i,n,'chip '+(i===tabNum?'active':''))).join('')}</div>${peutSaisir()?button('money:2.2.2',ledger.net===null?'Valider le solde':'Réviser le solde','link','Pencil'):''}</div><div id="ledgerView" class="stack">${table}${!audit&&f&&ledger.history?.length?'<details><summary>Détail des modifications</summary>'+historyDetails()+'</details>':''}${f?'<small>Touche une case pour la modifier. Une modification du tableau demande une nouvelle validation du solde.</small>':''}</div><div class="spread"><small id="fresh">Actualisé à ${new Date(lastLedger).toLocaleTimeString('fr-FR')} · toutes les 30 s</small>${f&&url?`<a class="sheetlink" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon('ExternalLink')} Ouvrir Google Sheets</a>`:''}</div>${f&&url?'<small>L’éditeur Google nécessite un accès au fichier. Tu peux modifier les montants directement ici avec ton rôle.</small>':''}`,group('p6')?'domain:p6':'')
  modal.classList.add('finance')
  modal.classList.toggle('maxi',wide)
 }
@@ -1724,7 +2304,7 @@ async function openLedger(silent=false){
  if(epoch!==conn||!state||activeUser!==viewer||me().role!==role||!$('#ledgerView'))return
  if(r.access==='out')return signout('Session terminée.')
  if(!r.ledger)throw Error('Tableur indisponible.')
- const same=r.ledger.version===ledger?.version&&peutSaisir(r.ledger)===peutSaisir(ledger)
+ const same=r.ledger.version===ledger?.version&&JSON.stringify(r.ledger.history)===JSON.stringify(ledger?.history)&&peutSaisir(r.ledger)===peutSaisir(ledger)
  ledger=r.ledger;lastLedger=Date.now()
  if(!$('#ledgerView'))return
  if(!silent||!same){
@@ -1773,7 +2353,7 @@ function toolsPage(){
   const n=x.tally.reduce((a,b)=>a+b,0)
   return `<article class="panel stack">${title}<div class="stack choices">${x.options.map((o,i)=>`<button type="button" class="choice ${x.mine===i?'chosen':''}" ${x.closed?'disabled':''} data-a="vote:${x.id}.${i}"><span class="meter" style="width:${n?100*x.tally[i]/n:0}%"></span><span class="grow word">${x.mine===i?'✓ ':''}${esc(o)}</span><b>${x.tally[i]}</b></button>`).join('')}</div><div class="spread"><small>${plural(n,'vote')} · ${x.closed?'Terminé':x.mine>=0?'Vote enregistré':'Un choix par membre'}</small>${rights(x.id)?button('closepoll:'+x.id,x.closed?'Rouvrir':'Clôturer','link'):''}</div></article>`
  }
- const info=key==='stock'?plural(x.quantity,'unité')+(x.place?' · '+esc(x.place):''):key==='deliveries'?esc(x.status)+(x.date?' · '+displayDay(x.date):''):plural(x.base,'portion')+' · '+plural(x.ingredients.length,'ingrédient')
+ const info=key==='stock'?plural(x.quantity,'unité')+(x.place?' · '+esc(x.place):''):key==='deliveries'?esc(x.status)+(asCents(x.cost)==null?'':' · '+euros(x.cost)+(x.paid?' · Débité':''))+(x.date?' · '+displayDay(x.date):''):plural(x.base,'portion')+' · '+plural(x.ingredients.length,'ingrédient')
  return `<article class="panel stack">${title}<b class="brand word">${info}</b><p class="word">${esc([x.owner,x.note].filter(Boolean).join('\n'))}</p><div class="spread">${key==='recipes'?button('recipe:'+x.id,'Calculer les portions','primary','Utensils'):''}${rights(x.id)?button('toolitem:'+x.id,'Modifier','soft','Pencil'):button('access:'+x.id,'Demander l’accès','link','KeyRound')}</div></article>`
  }).join('')
  return heading('Outils',meta[3],button('newtool:'+key,meta[1],'primary','Plus'))+'<div class="group wrap">'+chips+'</div><div class="feed section">'+(body||'<section class="panel stack"><div class="row">'+tile(meta[2])+'<h2>'+meta[0]+'</h2></div><p class="muted">Aucune entrée pour le moment.</p></section>')+'</div>'
@@ -1786,6 +2366,7 @@ function toolForm(kind,id=''){
  if(kind==='polls')specific=textfield('options','Choix, un par ligne (2 à 8)')
  if(kind==='stock')specific=input('quantity','Quantité',x?.quantity??1,'number','required min="0" max="1000000" step="1"')+input('place','Lieu de stockage',x?.place||'','text','maxlength="70"')
  if(kind==='deliveries')specific=select('status','Étape',['À chiffrer','À commander','Commandé','Reçu'],x?.status)+input('date','Livraison prévue',x?.date||'','date','')
+ if(kind==='deliveries'&&enhanced())specific+=input('cost','Montant TTC (€)',x?.cost??'','text','inputmode="decimal" maxlength="12"')+check('paid','Paiement débité et inclus dans le solde',x?.paid)
  if(kind==='recipes')specific=input('base','Portions de la recette',x?.base||10,'number','required min="1" max="10000" step="1"')+textfield('ingredients','Ingrédients, un par ligne',x?.ingredients?.map(r=>r.join(' | ')).join('\n')||'')+'<small>Écris le nom, la quantité et l’unité séparés par | comme dans « Farine | 500 | g ».</small>'
  if(kind!=='polls')specific+=input('owner','Référent ou équipe',x?.owner||'','text','maxlength="70"')+textfield('note','Notes',x?.note||'',false)
  show(id?'Modifier':toolMeta[kind][1],form((kind==='polls'?'poll':kind)+':'+id,fields+specific,id?'Enregistrer':toolMeta[kind][1]))
@@ -1800,5 +2381,6 @@ function recipeCard(id,n){
 
 
 
+followLink()
 boot()
 </script></body></html>
